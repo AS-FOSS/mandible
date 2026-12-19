@@ -1,0 +1,31 @@
+# `new, n`, `rollback, down` and `help, h` each name one command and its
+# alias. All three rows were dropped.
+
+[bless]
+provenance = "agent"
+
+[tool]
+name = "dbmate"
+version = "2.38.2"
+platform = "fedora-44"
+captured_with = "mandible 0.9.1"
+
+[[capture]]
+argv = ["dbmate", "--help"]
+stdout = "help.txt"
+exit_code = 0
+
+[contract]
+expected_framework = "generic"
+min_status = "ok"
+min_subcommands = 11
+
+[contract.must_describe_subcommand]
+new = "Generate a new migration file"
+rollback = "Rollback the most recent migration"
+help = "Shows a list of commands or help for one command"
+
+[xfail]
+broken = true
+reason = "commands with an alias (`new, n`, `rollback, down`, `help, h`) are dropped: 8 of 11 commands read"
+issue = "https://github.com/AS-FOSS/mandible/issues/232"
