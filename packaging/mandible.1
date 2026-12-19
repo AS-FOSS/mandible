@@ -1,273 +1,196 @@
-.\" Man page for mandible itself (spec §15). Hand-written rather than
-.\" generated (clap_mangen is not in the project's dependency table, and
-.\" the CLI surface is small enough that hand-maintenance is cheap); keep
-.\" this in sync with mandible/src/cli.rs when flags change.
-.TH MANDIBLE 1 "2026-08-06" "mandible 0.1.0" "User Commands"
+.\" The option list must match mandible/src/cli.rs: a test there compares them.
+.TH MANDIBLE 1 "" "mandible" "User Commands"
 .SH NAME
-mandible \- a universal, interactive TUI reference for CLI tools
+mandible \- browse any command\-line tool's help as a tree
 .SH SYNOPSIS
 .B mandible
+.RI [ OPTIONS ]
 .I TOOL
-.br
-.B mandible
-.B \-\-doctor
-.I TOOL
-.br
-.B mandible
-.B \-\-completions
-.I SHELL
-.br
-.B mandible
-.B \-\-print\-selection
-.I TOOL
-.br
-.B mandible
-.B \-\-shell\-init
-.I SHELL
-.br
-.B mandible
-.RB [ \-h | \-\-help ]
-.RB [ \-V | \-\-version ]
+.RI [ SUBCOMMAND ...]
 .SH DESCRIPTION
 .B mandible
-opens a full-screen, explorable tree of every command, subcommand, and
-flag that
+shows the commands, options and arguments of
 .I TOOL
-has, with descriptions rather than just names, plus a fuzzy search bar
-that finds a flag from a partial memory of its name or purpose.
+as a tree you can browse and search.
+It reads them from the tool's own
+.BR \-\-help ,
+its shell completion script, and its completion protocol when it has one.
 .PP
-It is a
-.B reference browser,
-not a command builder:
-.B mandible
-never executes
-.I TOOL
-itself, and never runs the command you're looking up. Its job ends the
-moment you have found the right flag and can copy its exact spelling
-with
-.BR y ,
-or hand the composed command to your shell to edit with
-.BR \-\-print\-selection .
+It asks a tool for its help and nothing else.
+It never runs the command you are looking up.
 .PP
-Structure and descriptions are assembled from whichever of several
-extraction tiers apply to
-.IR TOOL ,
-merged field-by-field by trust (structural accuracy vs. prose quality),
-never by which tier happened to run first. Tiers include a
-.B \-\-help
-grammar dispatched on the detected framework (cobra, clap, argparse, GNU
-argp/getopt, and others), shell completion-script parsing, and native
-dynamic probes (cobra's
-.BR __complete ,
-clap's
-.BR CompleteEnv ).
-There is no on-disk cache and no third-party catalog: every invocation
-re-runs extraction against the tool actually installed, so the result can
-never be stale (see
-.I docs/design.md
-section 11 for why a cache could not be made correct here). See
-.B mandible \-\-doctor
+Some help text is read wrongly.
+Press
+.B t
+to see the tool's own text.
+.SH ARGUMENTS
+.TP
 .I TOOL
-for exactly which tiers and which detected framework contributed to a
-given tool's tree, and the project's own
-.I docs/design.md
-for the full design.
+The tool to open, found on
+.BR PATH .
+.TP
+.I SUBCOMMAND
+Where to open it.
+.B mandible git remote add
+opens git at
+.BR "remote add" .
 .SH OPTIONS
 .TP
-.I TOOL
-The tool to open, e.g.
-.IR git .
-Resolved against
-.BR PATH .
-Required unless
-.B \-\-doctor
-is given.
+.BI \-\-doctor " TOOL"
+Show what mandible understood of a tool, without opening it: the library it
+was built with, the sources used, and how many commands and options were found.
+The exit status is 1 when nothing was found.
 .TP
-.B \-\-doctor \fITOOL\fR
-Print a non-interactive extraction report for
-.I TOOL
-instead of opening the TUI: which tiers detected and succeeded, node
-and flag counts, the percentage of flags with a description, and
-elapsed time. Exits non-zero if no tier produced anything.
+.BI \-\-report " TOOL"
+Print a bug report to paste into an issue.
+It holds the version of both programs, the
+.B \-\-doctor
+output and the tool's own help text.
+Read it before posting: some tools print your username or folders.
 .TP
 .B \-\-no\-timeout
 With
 .B \-\-doctor
 or
 .BR \-\-report ,
-let every probe run as long as it needs. Without it a probe is stopped
-after 30 seconds and the timeout is reported as a failure.
-.TP
-.B \-\-completions \fISHELL\fR
-Print a shell completion script for
-.I SHELL
-to stdout and exit.
-.I SHELL
-is one of
-.BR bash ,
-.BR zsh ,
-.BR fish ,
-.BR elvish ,
-or
-.BR powershell .
-Packaged builds (`.deb`/`.rpm`) already install completions to the
-standard per-distro paths; this flag is for
-.B cargo install
-users and anyone scripting their own setup, e.g.:
-.RS
-.PP
-.nf
-mandible \-\-completions zsh > ~/.zfunc/_mandible
-.fi
-.RE
+wait as long as the tool needs.
+Without it, mandible stops waiting after 30 seconds.
 .TP
 .B \-\-print\-selection
 Browse as usual, but make
 .B Enter
-print the selected command \(em plus the selected flag, when search
-landed on one \(em to stdout and exit, instead of expanding the row.
-The TUI draws on stderr in this mode, so stdout carries the composed
-line and nothing else, which is what lets a shell put it on the prompt
-ready to edit. Quitting with
-.B q
-or
-.B Ctrl\-C
-prints nothing, leaving the line alone.
-.B Right arrow
-and
-.B l
-still expand. Accepting belongs to the tree and detail panes: while the
-search bar has focus,
-.B Enter
-does what it does without this flag \(em commits the query, moves focus
-to the tree, keeps the filter \(em and the next
-.B Enter
-prints.
+print the selected command and exit.
+The interface is drawn on stderr, so stdout carries only the command.
+Quitting prints nothing.
 .TP
-.B \-\-shell\-init \fISHELL\fR
-Print the shell integration for
-.I SHELL
-.RB ( bash
-or
-.BR zsh )
-to stdout and exit: a widget that opens
-.B \-\-print\-selection
-on the word already on your command line and replaces the line with
-what you select, bound to
-.BR "Ctrl\-X m" .
-Add it to your shell's rc file:
-.RS
-.PP
-.nf
+.BI \-\-shell\-init " SHELL"
+Print the key binding for
+.B bash
+(4.0 or newer) or
+.BR zsh .
+With it, type a tool name, press
+.BR "Ctrl\-X m" ,
+and the command you select replaces your command line.
+Add this to your shell's startup file:
+.IP
+.EX
 eval "$(mandible \-\-shell\-init bash)"
-.fi
-.RE
+.EE
+.TP
+.BI \-\-completions " SHELL"
+Print the completion script for
+.BR bash ", " zsh ", " fish ", " elvish " or " powershell .
+Most packages install it already.
+After
+.BR "cargo install" ,
+for zsh:
+.IP
+.EX
+mandible \-\-completions zsh > ~/.zfunc/_mandible
+.EE
 .TP
 .B \-\-allow\-root
-Proceed when running as root (uid 0) instead of refusing.
-.B mandible
-refuses to start as root before probing anything, and names this flag in
-the refusal.
-.B mandible
-never asks for or gains privileges itself; this only lifts the refusal on
-privilege you already brought.
+Run even as root.
+mandible normally refuses, because some tools contact a system service even
+when asked for help, and as root that can change something.
 .TP
-.B \-h\fR,\fB \-\-help
-Print help and exit.
+.BR \-h ", " \-\-help
+Print a short help page.
 .TP
-.B \-V\fR,\fB \-\-version
-Print version and exit.
-.SH KEY BINDINGS
-Shown in-app via
-.BR ? .
+.BR \-V ", " \-\-version
+Print the version.
+.SH KEYS
+.B ?
+lists every key and the settings.
+The most used:
 .TP
-.BR "Up/Down" ", " k / j
-Move the tree selection.
+.B Up, Down, k, j
+Move.
 .TP
-.BR "Right arrow" ", " Enter ", " l
-Expand the selected node (extracting its children on first expand).
-Under
-.BR \-\-print\-selection ,
-.B Enter
-prints the selection and exits instead \(em from the tree or detail
-pane, not from the search bar, where it still just commits the query;
-the other two still expand.
+.B Right, Enter, l
+Expand.
 .TP
-.BR "Left arrow" ", " h
-Collapse the selected node, or jump to its parent if already collapsed.
-.TP
-.B /
-Focus the search bar.
-.TP
-.B Esc
-Leave the search bar, keeping the filter pinned; press again to clear it.
+.B Left, h
+Collapse, or go to the parent.
 .TP
 .B Tab
-Switch focus between the tree and detail panes.
+Switch between the list and the page.
+.TP
+.B /
+Search names.
+Press it again to search descriptions too.
+.TP
+.B n, p
+Next or previous match on the page.
+.TP
+.B s
+Sort the focused pane.
+.TP
+.B w
+Wrap long lines, or scroll them sideways.
+.TP
+.B t
+Show the tool's own help text.
 .TP
 .B y
-Copy the selected flag's exact spelling, or the selected node's full
-command path, to the clipboard.
+Copy the selected option or command.
 .TP
 .B r
-Re-extract the current tool from scratch (there is no cache to bypass;
-this discards the in-memory tree built so far this session and re-runs
-extraction, useful if the tool itself changed mid-session).
+Reload.
 .TP
-.B .
-Toggle display of hidden and deprecated items.
-.TP
-.B q\fR, \fBCtrl-C
+.B q
 Quit.
-.SH ENVIRONMENT
-.TP
-.B MANDIBLE_LOG
-Enables diagnostic logging (a
-.I tracing
-.B EnvFilter
-directive string, e.g.
-.IR debug " or " mandible_extract=trace ),
-written to stderr — never to the TUI's own terminal output.
-.TP
-.B NO_COLOR
-When set to any value, mandible degrades its single accent color to
-bold/reverse/underline only.
-.TP
-.B MANDIBLE_CONFIG_DIR
-Overrides the config directory outright, ahead of the per-OS default.
-Useful for portable or sandboxed installs, and for anyone who wants one
-path that means the same thing on Linux and macOS \(em the per-OS
-defaults do not (macOS ignores
-.B XDG_CONFIG_HOME
-entirely). Override files are read from
-.I $MANDIBLE_CONFIG_DIR/overrides/<tool>.toml\fR.
-.TP
-.B XDG_CONFIG_HOME
-Standard XDG base-directory variable; mandible respects it for user
-override files on Linux, when
-.B MANDIBLE_CONFIG_DIR
-is unset. See
-.B FILES
-below for the resolved default, which differs on macOS. mandible keeps no
-on-disk cache (docs/design.md section 11) and writes nothing else.
 .SH FILES
 .TP
-.I $XDG_CONFIG_HOME/mandible/overrides/<tool>.toml
-(Linux, default \fI~/.config/mandible/overrides/\fR; macOS:
-\fI~/Library/Application Support/mandible/overrides/\fR) — optional,
-user-local, per-tool override files (highest authority on both
-structure and prose). Never distributed with mandible itself.
+.I ~/.config/mandible/config.toml
+Settings.
+The
+.B ?
+pop\-up writes this file.
+.TP
+.I ~/.config/mandible/overrides/<tool>.toml
+Your own corrections for one tool.
+.PP
+On macOS both are under
+.IR "~/Library/Application Support/mandible/" .
+.SH ENVIRONMENT
+.TP
+.B NO_COLOR
+Use no colour.
+.TP
+.B MANDIBLE_ASCII=1
+Draw with ASCII characters only.
+.TP
+.B MANDIBLE_CONFIG_DIR
+Read the files above from this folder instead.
+.TP
+.B MANDIBLE_LOG
+Write a debug log to stderr, for example
+.BR MANDIBLE_LOG=debug .
 .SH EXIT STATUS
 .TP
 .B 0
 Success.
 .TP
 .B 1
-No extraction tier could produce a result for the given tool, stdout is
-not a tty and the TUI could not open, or an argument error.
+The tool was not found, its help could not be read, or mandible could not start.
+.TP
+.B 2
+The command line was wrong.
+.SH CONTRIBUTOR OPTIONS
+These serve the project's accuracy audits and are left out of
+.BR \-\-help .
+.TP
+.BI \-\-review " SEED"
+Open the tools of an audit batch one after another, and save a verdict for each.
+.TP
+.BI \-\-audit\-dir " DIR"
+The folder that holds the batches.
+The default is
+.BR audit .
 .SH SEE ALSO
-Full design documentation, including the extraction-tier model and
-framework-detection rules, ships in the project repository as
-.IR docs/design.md .
+The guide: https://github.com/AS\-FOSS/mandible/wiki
+.PP
+Problems: https://github.com/AS\-FOSS/mandible/issues
 .SH AUTHORS
 Sadig Akhund and contributors.

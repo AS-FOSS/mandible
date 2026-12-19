@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- `mandible -h` and `--help` print the same short page, one plain line per option. `mandible` with no tool name prints a short error and exits with status 2 instead of 1.
+- The man page is rewritten to match the program, and the Nix package installs it.
 - Nix: the new `latest` branch always holds the newest release, so `nix run github:AS-FOSS/mandible/latest` runs released code only. The address without `/latest` keeps working and follows `main`.
 
 ## [0.9.1] - 2026-11-14

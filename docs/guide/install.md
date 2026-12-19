@@ -84,7 +84,7 @@ cargo binstall mandible   # downloads the released binary
 cargo install mandible    # builds it, with Rust 1.88 or newer
 ```
 
-Cargo installs no shell completions. [Shell Integration](shell.md) has the one command that adds them.
+Cargo installs no man page and no shell completions. [Shell Integration](shell.md) has the one command that adds them.
 
 ## Direct Download
 
