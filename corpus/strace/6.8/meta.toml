@@ -33,14 +33,47 @@ must_draw = [
   "--decode-fds=all",
   "or -yy",
   "or -ff, --output-separately",
+  "--decode-fds=SET",
+  "or -e decode-fds=SET",
+  "--kvm=vcpu",
+  "or -e kvm=vcpu",
+  "--status=SET",
+  "or -e status=SET",
+  "1, anywhere no signals are blocked",
+  "4, never_tstp fatal signals and SIGTSTP (^Z) are always blocked",
+  "dev device major/minor for block/char device files",
+  "signalfd signal masks for signalfds",
 ]
-must_not_value_name = { "-e" = "WHEN],", "-t" = "tt" }
+must_not_value_name = { "-e" = "WHEN],", "-t" = "tt", "--decode-fds" = "decode-fds=", "--status" = "status=" }
+must_not_describe = { "-e" = "options:", "--trace" = "groups:", "--status" = "statuses:", "--quiet" = "messages:", "--const-print-style" = "formats:", "--decode-fds" = "details:", "--interruptible" = "anywhere" }
+
+[contract.must_attach_choices]
+"-e" = ["trace", "abbrev", "verbose", "raw", "signal", "read", "write", "fault", "inject", "status", "quiet", "kvm", "decode-fds"]
+"--trace" = ["%clock", "%creds", "%desc", "%file", "%fstat", "%fstatfs", "%ipc", "%lstat", "%memory", "%net", "%process", "%pure", "%signal", "%stat", "%%stat", "%statfs", "%%statfs"]
+"--status" = ["successful", "failed", "unfinished", "unavailable", "detached"]
+"--quiet" = ["attach", "exit", "path-resolution", "personality", "thread-execve"]
+"--const-print-style" = ["raw", "abbrev", "verbose"]
+"--decode-fds" = ["dev", "path", "pidfd", "socket", "signalfd"]
+"--interruptible" = ["1, anywhere", "2, waiting", "3, never", "4, never_tstp"]
+
+[contract.must_not_attach_choices]
+"--absolute-timestamps" = ["none", "time", "unix", "s", "ms", "us", "ns"]
+"--relative-timestamps" = ["s", "ms", "us", "ns"]
+"--summary-syscall-overhead" = ["s", "ms", "us", "ns"]
+"--tips" = ["none", "compact", "full", "random"]
 
 [contract.must_describe]
 "--inject" = "perform syscall tampering for the syscalls in SET"
 "--trace" = "trace only specified syscalls."
 "--fault" = "synonym for -e inject with default ERRNO set to ENOSYS."
+"-e" = "a qualifying expression: OPTION=[!]all or OPTION=[!]VAL1[,VAL2]..."
+"--absolute-timestamps" = "set the format of absolute timestamps format: none, time, or unix; default is time"
+"--tips" = "show strace tips, tricks, and tweaks on exit id: non-negative integer or random; default is random"
 
 [contract.must_value_name]
 "--inject" = "[:when=WHEN]"
 "--trace" = "|none}"
+
+[xfail]
+broken = true
+reason = "[S-287] a labelled list under an option is description text, [S-288] the -I rows too, and [S-290] -e NAME=X beside --NAME=X is read as one value NAME=X"

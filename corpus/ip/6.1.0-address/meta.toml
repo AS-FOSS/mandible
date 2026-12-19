@@ -34,5 +34,12 @@ expected_framework = "generic"
 [contract.must_contain_positionals_by_path]
 address = ["IFADDR", "SCOPE-ID", "FLAG-LIST", "FLAG", "CONFFLAG-LIST", "CONFFLAG", "LIFETIME", "LFT", "TYPE"]
 
+[contract.must_not_contain_positionals_by_path]
+address = ["ADDR", "PREFIX", "METRIC", "IFNAME"]
+
 [contract.must_describe_positional_by_path]
-address = { SCOPE-ID = "[ host | link | global | NUMBER ]", FLAG-LIST = "[ FLAG-LIST ] FLAG" }
+address = { IFADDR = "PREFIX | ADDR peer PREFIX [ broadcast ADDR ] [ anycast ADDR ] [ label IFNAME ] [ scope SCOPE-ID ] [ metric METRIC ]", SCOPE-ID = "[ host | link | global | NUMBER ]", FLAG-LIST = "[ FLAG-LIST ] FLAG" }
+
+[xfail]
+broken = true
+reason = "[S-289] the lines indented under IFADDR := are dropped from its definition"
