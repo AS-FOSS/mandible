@@ -536,6 +536,16 @@ jobs:
             gh api -X POST "repos/$REPO/git/refs" -f ref="refs/heads/$BRANCH" -f sha="$sha"
           fi
 
+  wiki:
+    name: copy the guide to the wiki
+    needs: [release]
+    if: startsWith(github.ref, 'refs/tags/')
+    permissions:
+      contents: write
+    uses: ./.github/workflows/wiki.yml
+    with:
+      ref: ${{ github.ref_name }}
+
   # Tell AS-FOSS/mandible-apt to rebuild the apt repository around the
   # release that was just published. That repository indexes the .deb
   # assets from this project's releases and serves them over GitHub Pages;

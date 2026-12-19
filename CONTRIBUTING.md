@@ -1,99 +1,38 @@
 # Contributing to mandible
 
-There are four ways to help, and only the last one involves writing Rust. Pick
-whichever matches how much time you feel like spending. None of them is a
-lesser version of the others.
+There are four ways to help, and only the last one involves writing Rust. The
+[contributing guide](./docs/guide/contributing.md) explains each one in plain steps.
 
 ## 1. Tell us about a tool that looks wrong
 
-This takes about two minutes and needs no knowledge of the codebase.
-
-```console
-$ mandible --report git
-```
-
-That prints a ready-to-paste block with your mandible version, the tool's
-output, and what mandible made of it. Open an issue, paste it in, done. The
-form also asks for your OS and what you expected; a screenshot helps when the
-problem is how something looks.
-
-The reason this is worth your time: your tool's version and its exact `--help`
-text disappear the moment you upgrade. Nobody else can recover them. Everything
-after that (writing a test, fixing the parser) can be done later by anyone,
-including us. So the report really is the whole contribution.
-
-You will not be asked to go read anything else first.
+Run `mandible --report <tool>` and paste the output into
+[an issue](https://github.com/AS-FOSS/mandible/issues/new?template=parsing-issue.yml).
+That is a complete contribution.
 
 ## 2. Audit mandible against your own tools
 
-Every accuracy number this project publishes comes from a single Ubuntu machine
-on ARM. That is the biggest blind spot we have. If you run macOS, or Fedora, or
-Alpine, or you simply have different software installed, the tools on your
-`PATH` are ones we have never seen.
+Run `cargo xtask audit contribute` in a clone of this repository. It draws
+twenty tools from your `PATH`, you judge each one by eye in mandible, and it
+prints the commands that open the pull request. It can be stopped and rerun at
+any point. [Auditing](./docs/guide/auditing.md) walks through it.
 
-An issue is still the fastest way to report one tool (section 1). This is for
-when you would rather spend half an hour and hand us twenty:
-
-```console
-$ git clone https://github.com/AS-FOSS/mandible && cd mandible
-$ cargo xtask audit contribute
-```
-
-What the command does, in order:
-
-1. Asks for your GitHub login. The folder your audit lands in is named after
-   it, and a check on the pull request refuses a folder that does not match
-   the account opening it, so a typo here fails loudly rather than filing
-   your work under someone else.
-2. Draws twenty tool names off your `PATH` with a random seed and prints the
-   seed, before probing anything. The seed names the file (`<seed>.toml`) and
-   is recorded inside it, so we always know which draw a submission came
-   from. `--seed N` and `--sample N` override both the file name and the
-   draw itself. Tools that already have a verdict from anyone, or a fixture
-   under `corpus/`, are left out of the draw; `--include-audited` puts them
-   back.
-3. Probes only the twenty drawn tools, one fresh extraction pass each, and
-   writes them into `audit/submissions/<login>/<seed>.toml`. Your machine and
-   whether the probes ran under namespace containment are recorded in the
-   file's `[meta]` and print in the report header, so a reader can weigh the
-   submission knowing where it came from.
-4. Opens each tool in the normal interface next to its real help text. Press
-   `t` to see the raw text, then `c`, `i`, `w` or `s` for correct, incomplete,
-   wrong or skip. A note is required for wrong and incomplete. It saves after
-   every verdict, so `Ctrl-C` and rerun the command to pick up where you left
-   off. This step is `mandible --review <seed>`, and it is the only way to
-   audit: you judge the screen a user gets. `cargo xtask audit review` and
-   `emit` print the parse as text for scripts and machines with no terminal,
-   and a verdict formed from that text is not an audit.
-5. Writes, beside the verdict file, `<seed>-report.txt`, the same summary
-   `audit report` prints.
-6. Prints the commands to commit both files on a branch named
-   `audit/<login>-<seed>` and open the pull request. Run them yourself: `git
-   switch`, `git add`, a signed `git commit`, then `gh pr create`, which
-   forks the repository for you if you cannot push to it.
-
-Judge the flags and the subcommands. Descriptions and layout are known to be
-rough and we are not measuring them yet. Twenty tools is plenty. Even five is
-useful.
-
-What happens next: the report file in your pull request is what gets read.
-Once merged, your folder is the record. When a verdict turns into work, the
-corpus fixture or the issue that comes out of it names your file
-(`audit/submissions/<login>/<seed>.toml`), so you can see which of your
-verdicts became a guarded test or an open bug.
+The folder your audit lands in is named after your GitHub login, and a check on
+the pull request refuses a folder that does not match its author. The seed of
+the draw is printed first and names the file. `--seed N` and `--sample N`
+change the draw, and `--include-audited` puts back tools that already have a
+verdict or a fixture.
 
 ## 3. Turn a report into a test
 
-Optional, and still no Rust required. A test here is a frozen copy of a tool's
-help text plus a short file describing what mandible ought to make of it. Mark
-it as a known failure and it becomes a permanent record that survives until
-someone fixes the parser.
-
-[`corpus/README.md`](./corpus/README.md) walks through it.
+No Rust required. A test is a saved copy of a tool's help text plus a short
+file saying what mandible should make of it.
+[Parser Work](./docs/guide/parser-work.md#write-the-test) shows the steps, and
+[`corpus/README.md`](./corpus/README.md) lists every field.
 
 ## 4. Change the code
 
-Everything below is for this case only.
+[Development Setup](./docs/guide/development.md) gets you building. Everything
+below is for this case only.
 
 ### The one rule that overrides the rest
 

@@ -1,0 +1,44 @@
+# Copies docs/guide/ to the wiki (scripts/guide_to_wiki.py). The release
+# workflow calls it for each tag; "Run workflow" does it by hand. The wiki
+# needs one page made on GitHub first, and this job replaces it.
+name: wiki
+
+on:
+  workflow_call:
+    inputs:
+      ref:
+        type: string
+        required: true
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: "Branch or tag whose guide to copy"
+        required: true
+        default: main
+
+permissions:
+  contents: write
+
+jobs:
+  wiki:
+    name: copy the guide to the wiki
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
+      - name: Copy the guide
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REF: ${{ inputs.ref }}
+        run: |
+          git clone "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.wiki.git" wiki
+          python3 scripts/guide_to_wiki.py wiki "$REF"
+          cd wiki
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet && { echo "The wiki is up to date."; exit 0; }
+          git commit -m "Guide from $REF"
+          git push
