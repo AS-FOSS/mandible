@@ -329,11 +329,12 @@ request. This is a lookup, not a judgment call at the end of the work.
 | `CHANGELOG.md` | run `scripts/changelog_guard.sh` locally |
 <!-- directory-triggers:end -->
 
-Three rows are about content rather than a path:
+Four rows are about content rather than a path:
 
 | If you change… | You must also… |
 |---|---|
 | Anything a user of a release would notice | add one single-line entry under CHANGELOG `## [Unreleased]`, led by `[S-NNN]` when a shape is involved (§3.3) and citing the issue as `#N` when one exists: the release body thanks each cited reporter |
+| What a screen, key, setting, option or install command does | update the page in `docs/guide/` that describes it: each release copies the guide to the wiki, so a stale page is published as current |
 | A measurement that contradicts spec Appendix A | update Appendix A with the new number and its method |
 | A design contract: schema, probe rules, display semantics | amend the governing `docs/design.md` section |
 
