@@ -1,0 +1,42 @@
+[bless]
+provenance = "agent"
+
+[tool]
+name = "strace"
+version = "6.8"
+platform = "ubuntu-24.04 (aarch64)"
+captured_with = "mandible 0.9.2 --report"
+
+[[capture]]
+argv = ["strace", "--help"]
+stdout = "help.txt"
+exit_code = 0
+
+[contract]
+expected_framework = "generic"
+must_contain_flags = ["--absolute-timestamps", "--follow-forks", "--output-separately", "--inject", "--trace", "--fault"]
+must_draw = [
+  "-tt, --absolute-timestamps=[time,]us",
+  "-ttt, --absolute-timestamps=unix,us",
+  "-DD, --daemonize=pgroup",
+  "-DDD, --daemonize=session",
+  "-qq, --quiet=attach,personality,exit",
+  "-qqq, --quiet=all",
+  "-xx, --strings-in-hex[=all]",
+  "-yy, --decode-fds=all",
+  "-ff, --follow-forks, --output-separately",
+]
+must_not_value_name = { "-e" = "WHEN],", "-t" = "tt" }
+
+[contract.must_describe]
+"--inject" = "perform syscall tampering for the syscalls in SET"
+"--trace" = "trace only specified syscalls."
+"--fault" = "synonym for -e inject with default ERRNO set to ENOSYS."
+
+[contract.must_value_name]
+"--inject" = "[:when=WHEN]"
+"--trace" = "|none}"
+
+[xfail]
+broken = true
+reason = "[S-034] doubled-letter shorts read as a single letter with an invented value, -ff drops its second long, and -e inject and -e trace draw as two rows each"
