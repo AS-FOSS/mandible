@@ -16,182 +16,181 @@ POSITIONALS (2) ─────────────────────�
 
 FLAGS (68) ─────────────────────────────────────────────────────────────────
 General
--e EXPR                         a qualifying expression: OPTION=[!]all or
-                                OPTION=[!]VAL1[,VAL2]...
-                                  values: trace, abbrev, verbose, raw,
-                                  signal, read, write, fault, inject,
-                                  status, quiet, kvm, decode-fds
+-e EXPR                        a qualifying expression: OPTION=[!]all or
+                               OPTION=[!]VAL1[,VAL2]...
+                                 values: trace, abbrev, verbose, raw,
+                                 signal, read, write, fault, inject, status,
+                                 quiet, kvm, decode-fds
 
 Startup ────────────────────────────────────────────────────────────────────
--E, --env VAR=VAL               put VAR=VAL in the environment for command
--E, --env VAR                   remove VAR from the environment for command
--p, --attach PID                trace process with process id PID, may be
-                                repeated
--u, --user USERNAME             run command as USERNAME handling setuid
-                                and/or setgid
-    --argv0=NAME                set PROG argv[0] to NAME
+-E, --env VAR=VAL              put VAR=VAL in the environment for command
+-E, --env VAR                  remove VAR from the environment for command
+-p, --attach PID               trace process with process id PID, may be
+                               repeated
+-u, --user USERNAME            run command as USERNAME handling setuid
+                               and/or setgid
+    --argv0=NAME               set PROG argv[0] to NAME
 
 Tracing ────────────────────────────────────────────────────────────────────
--b, --detach-on execve          detach on execve syscall
--D, --daemonize[=grandchild]    run tracer process as a grandchild, not as a
-                                parent
-    --daemonize=pgroup          run tracer process in a separate process
- or -DD                         group
-    --daemonize=session         run tracer process in a separate session
+-b, --detach-on execve         detach on execve syscall
+-D, --daemonize[=grandchild]   run tracer process as a grandchild, not as a
+                               parent
+    --daemonize=pgroup         run tracer process in a separate process
+ or -DD                        group
+    --daemonize=session        run tracer process in a separate session
  or -DDD
--f, --follow-forks              follow forks
-    --follow-forks              follow forks with output into separate files
+-f, --follow-forks             follow forks
+    --follow-forks             follow forks with output into separate files
  or -ff, --output-separately
 -I, --interruptible INTERRUPTIBLE
-                                  values:
-                                    1, anywhere    no signals are blocked
-                                    2, waiting     fatal signals are blocked
-                                                   while decoding syscall
-                                                   (default)
-                                    3, never       fatal signals are always
-                                                   blocked (default if '-o
-                                                   FILE PROG')
-                                    4, never_tstp  fatal signals and SIGTSTP
-                                                   (^Z) are always blocked
-                                                   (useful to make 'strace
-                                                   -o FILE PROG' not stop on
-                                                   ^Z)
-    --kill-on-exit              kill all tracees if strace is killed
+                                 values:
+                                   1, anywhere    no signals are blocked
+                                   2, waiting     fatal signals are blocked
+                                                  while decoding syscall
+                                                  (default)
+                                   3, never       fatal signals are always
+                                                  blocked (default if '-o
+                                                  FILE PROG')
+                                   4, never_tstp  fatal signals and SIGTSTP
+                                                  (^Z) are always blocked
+                                                  (useful to make 'strace -o
+                                                  FILE PROG' not stop on ^Z)
+    --kill-on-exit             kill all tracees if strace is killed
 
 Filtering ──────────────────────────────────────────────────────────────────
--e, --trace trace=[!][?]{{SYSCALL|GROUP|all|/REGEX}[@64|@32|@x32]|none}
-                                trace only specified syscalls.
-                                  values: %clock, %creds, %desc, %file,
-                                  %fstat, %fstatfs, %ipc, %lstat, %memory,
-                                  %net, %process, %pure, %signal, %stat,
-                                  %%stat, %statfs, %%statfs
--e, --signal signal=SET         trace only the specified set of signals
-                                print only the signals from SET
--e, --status status=SET         print only system calls with the return
-                                statuses in SET
-                                  values: successful, failed, unfinished,
-                                  unavailable, detached
--e, --trace-fds trace-fds=SET   trace operations on file descriptors from
-                                SET
--P, --trace-path PATH           trace accesses to PATH
--z, --successful-only           print only syscalls that returned without an
-                                error code
--Z, --failed-only               print only syscalls that returned with an
-                                error code
+-e trace, --trace=[!][?]{{SYSCALL|GROUP|all|/REGEX}[@64|@32|@x32]|none}
+                               trace only specified syscalls.
+                                 values: %clock, %creds, %desc, %file,
+                                 %fstat, %fstatfs, %ipc, %lstat, %memory,
+                                 %net, %process, %pure, %signal, %stat,
+                                 %%stat, %statfs, %%statfs
+    --signal=SET               trace only the specified set of signals print
+ or -e signal=SET              only the signals from SET
+    --status=SET               print only system calls with the return
+ or -e status=SET              statuses in SET
+                                 values: successful, failed, unfinished,
+                                 unavailable, detached
+    --trace-fds=SET            trace operations on file descriptors from SET
+ or -e trace-fds=SET
+-P, --trace-path PATH          trace accesses to PATH
+-z, --successful-only          print only syscalls that returned without an
+                               error code
+-Z, --failed-only              print only syscalls that returned with an
+                               error code
 
 Output format ──────────────────────────────────────────────────────────────
--a, --columns COLUMN            alignment COLUMN for printing syscall
-                                results (default 40)
--e, --abbrev abbrev=SET         abbreviate output for the syscalls in SET
--e, --verbose verbose=SET       dereference structures for the syscall in
-                                SET
--e, --raw raw=SET               print undecoded arguments for the syscalls
-                                in SET
--e, --read read=SET             dump the data read from the file descriptors
-                                in SET
--e, --write write=SET           dump the data written to the file
-                                descriptors in SET
--e, --quiet quiet=SET           suppress various informational messages
-                                  values: attach, exit, path-resolution,
-                                  personality, thread-execve
--e, --kvm kvm=vcpu              print exit reason of kvm vcpu
--e, --decode-fds decode-fds=SET what kinds of file descriptor information
-                                details to decode
-                                  values:
-                                    dev       device major/minor for
-                                              block/char device files
-                                    path      file path
-                                    pidfd     associated PID for pidfds
-                                    socket    protocol-specific information
-                                              for socket descriptors
-                                    signalfd  signal masks for signalfds
--i, --instruction-pointer       print instruction pointer at time of syscall
--n, --syscall-number            print syscall number
--o, --output FILE               send trace output to FILE instead of stderr
--A, --output-append-mode        open the file provided in the -o option in
-                                append mode
-    --output-separately         output into separate files (by appending pid
-                                to file names)
--q, --quiet=attach,personality  suppress messages about attaching,
-                                detaching, etc.
+-a, --columns COLUMN           alignment COLUMN for printing syscall results
+                               (default 40)
+    --abbrev=SET               abbreviate output for the syscalls in SET
+ or -e abbrev=SET
+    --verbose=SET              dereference structures for the syscall in SET
+ or -e verbose=SET
+    --raw=SET                  print undecoded arguments for the syscalls in
+ or -e raw=SET                 SET
+    --read=SET                 dump the data read from the file descriptors
+ or -e read=SET                in SET
+    --write=SET                dump the data written to the file descriptors
+ or -e write=SET               in SET
+    --quiet=SET                suppress various informational messages
+ or -e quiet=SET
+                                 values: attach, exit, path-resolution,
+                                 personality, thread-execve
+    --kvm=vcpu                 print exit reason of kvm vcpu
+ or -e kvm=vcpu
+    --decode-fds=SET           what kinds of file descriptor information
+ or -e decode-fds=SET          details to decode
+                                 values:
+                                   dev       device major/minor for
+                                             block/char device files
+                                   path      file path
+                                   pidfd     associated PID for pidfds
+                                   socket    protocol-specific information
+                                             for socket descriptors
+                                   signalfd  signal masks for signalfds
+-i, --instruction-pointer      print instruction pointer at time of syscall
+-n, --syscall-number           print syscall number
+-o, --output FILE              send trace output to FILE instead of stderr
+-A, --output-append-mode       open the file provided in the -o option in
+                               append mode
+    --output-separately        output into separate files (by appending pid
+                               to file names)
+-q, --quiet=attach,personality suppress messages about attaching, detaching,
+                               etc.
     --quiet=attach,personality,exit suppress messages about process exit
- or -qq                         status as well.
-    --quiet=all                 suppress all suppressible messages.
+ or -qq                        status as well.
+    --quiet=all                suppress all suppressible messages.
  or -qqq
 -r, --relative-timestamps[=PRECISION] print relative timestamp precision:
-                                one of s, ms, us, ns; default is
-                                microseconds
--s, --string-limit STRSIZE      limit length of print strings to STRSIZE
-                                chars (default 32)
+                               one of s, ms, us, ns; default is microseconds
+-s, --string-limit STRSIZE     limit length of print strings to STRSIZE
+                               chars (default 32)
     --absolute-timestamps=[[format:]FORMAT[,[precision:]PRECISION]] set the
-                                format of absolute timestamps format: none,
-                                time, or unix; default is time precision:
-                                one of s, ms, us, ns; default is seconds
+                               format of absolute timestamps format: none,
+                               time, or unix; default is time precision: one
+                               of s, ms, us, ns; default is seconds
 -t, --absolute-timestamps[=time] print absolute timestamp
     --absolute-timestamps=[time,]us print absolute timestamp with usecs
  or -tt
     --absolute-timestamps=unix,us print absolute UNIX time with usecs
  or -ttt
 -T, --syscall-times[=PRECISION] print time spent in each syscall precision:
-                                one of s, ms, us, ns; default is
-                                microseconds
--v, --no-abbrev                 verbose mode: print entities unabbreviated
+                               one of s, ms, us, ns; default is microseconds
+-v, --no-abbrev                verbose mode: print entities unabbreviated
     --strings-in-hex=non-ascii-chars use hex instead of octal in escape
-                                sequences
--x, --strings-in-hex=non-ascii  print non-ASCII strings in hex
-    --strings-in-hex[=all]      print all strings in hex
+                               sequences
+-x, --strings-in-hex=non-ascii print non-ASCII strings in hex
+    --strings-in-hex[=all]     print all strings in hex
  or -xx
--X, --const-print-style FORMAT  set the FORMAT for printing of named
-                                constants and flags
-                                  values: raw, abbrev, verbose
--y, --decode-fds[=path]         print paths associated with file descriptor
-                                arguments
-    --decode-fds=all            print all available information associated
- or -yy                         with file descriptors in addition to paths
-    --decode-pids=pidns         print PIDs in strace's namespace, too
--Y, --decode-pids=comm          print command names associated with PIDs
+-X, --const-print-style FORMAT set the FORMAT for printing of named
+                               constants and flags
+                                 values: raw, abbrev, verbose
+-y, --decode-fds[=path]        print paths associated with file descriptor
+                               arguments
+    --decode-fds=all           print all available information associated
+ or -yy                        with file descriptors in addition to paths
+    --decode-pids=pidns        print PIDs in strace's namespace, too
+-Y, --decode-pids=comm         print command names associated with PIDs
 
 Statistics ─────────────────────────────────────────────────────────────────
--c, --summary-only              count time, calls, and errors for each
-                                syscall and report summary
--C, --summary                   like -c, but also print the regular output
+-c, --summary-only             count time, calls, and errors for each
+                               syscall and report summary
+-C, --summary                  like -c, but also print the regular output
 -O, --summary-syscall-overhead OVERHEAD[UNIT] set overhead for tracing
-                                syscalls to OVERHEAD UNITs units: one of s,
-                                ms, us, ns; default is microseconds
--S, --summary-sort-by SORTBY    sort syscall counts by: time, min-time,
-                                max-time, avg-time, calls, errors, name,
-                                nothing (default time)
--U, --summary-columns COLUMNS   show specific columns in the summary report:
-                                comma-separated list of time-percent,
-                                total-time, min-time, max-time, avg-time,
-                                calls, errors, name (default
-                                time-percent,total-time,avg-time,calls,error
-                                s,name)
--w, --summary-wall-clock        summarise syscall latency (default is system
-                                time)
+                               syscalls to OVERHEAD UNITs units: one of s,
+                               ms, us, ns; default is microseconds
+-S, --summary-sort-by SORTBY   sort syscall counts by: time, min-time,
+                               max-time, avg-time, calls, errors, name,
+                               nothing (default time)
+-U, --summary-columns COLUMNS  show specific columns in the summary report:
+                               comma-separated list of time-percent,
+                               total-time, min-time, max-time, avg-time,
+                               calls, errors, name (default
+                               time-percent,total-time,avg-time,calls,errors
+                               ,name)
+-w, --summary-wall-clock       summarise syscall latency (default is system
+                               time)
 
 Stop condition ─────────────────────────────────────────────────────────────
-    --syscall-limit=LIMIT       Detach all tracees after tracing LIMIT
-                                syscalls
+    --syscall-limit=LIMIT      Detach all tracees after tracing LIMIT
+                               syscalls
 
 Tampering ──────────────────────────────────────────────────────────────────
--e, --inject
-inject=SET[:error=ERRNO|:retval=VALUE][:signal=SIG][:syscall=SYSCALL][:delay
-_enter=DELAY][:delay_exit=DELAY][:poke_enter=@argN=DATAN,@argM=DATAM...][:po
-ke_exit=@argN=DATAN,@argM=DATAM...][:when=WHEN]
-                                perform syscall tampering for the syscalls
-                                in SET delay: microseconds or
-                                NUMBER{s|ms|us|ns} when:
-                                FIRST[..LAST][+[STEP]]
--e, --fault fault=SET[:error=ERRNO][:when=WHEN] synonym for -e inject with
-                                default ERRNO set to ENOSYS.
+-e inject, --inject=
+SET[:error=ERRNO|:retval=VALUE][:signal=SIG][:syscall=SYSCALL][:delay_enter=
+DELAY][:delay_exit=DELAY][:poke_enter=@argN=DATAN,@argM=DATAM...][:poke_exit
+=@argN=DATAN,@argM=DATAM...][:when=WHEN]
+                               perform syscall tampering for the syscalls in
+                               SET delay: microseconds or NUMBER{s|ms|us|ns}
+                               when: FIRST[..LAST][+[STEP]]
+-e fault, --fault=SET[:error=ERRNO][:when=WHEN] synonym for -e inject with
+                               default ERRNO set to ENOSYS.
 
 Miscellaneous ──────────────────────────────────────────────────────────────
--d, --debug                     enable debug output to stderr
--h, --help                      print help message
-    --seccomp-bpf               enable seccomp-bpf filtering
+-d, --debug                    enable debug output to stderr
+-h, --help                     print help message
+    --seccomp-bpf              enable seccomp-bpf filtering
     --tips[=[[id:]ID][,[format:]FORMAT]] show strace tips, tricks, and
-                                tweaks on exit id: non-negative integer or
-                                random; default is random format: none,
-                                compact, full; default is compact
--V, --version                   print version
+                               tweaks on exit id: non-negative integer or
+                               random; default is random format: none,
+                               compact, full; default is compact
+-V, --version                  print version

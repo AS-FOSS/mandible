@@ -19,6 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - [S-258] Operands defined with a hyphen (`SCOPE-ID := ...`, `FLAG-LIST := ...`) are kept. `ip address` shows five more operands.
 - [S-287] A plural label and its comma list under an option (`options:`, `statuses:`, `groups:`, `messages:`, `formats:`, `details:`) are the option's values, not description text. strace's `-e` and five more options list their values.
 - [S-288] Rows of a number, a word and a text under an option (`1, anywhere:  no signals are blocked`) are its values. strace's `-I` lists four.
+- [S-290] strace's `-e NAME=X, --NAME=X` rows (`-e decode-fds=SET, --decode-fds=SET` and thirteen more) are one option with one value. The page draws `--decode-fds=SET` with `or -e decode-fds=SET` under it, and search finds it by `-e` or by the keyword.
 - [S-289] An operand defined over several lines (`IFADDR := PREFIX | ADDR peer PREFIX` and the two lines under it) keeps its whole text. `ip address` shows the `broadcast`, `anycast`, `label`, `scope` and `metric` parts.
 - `mandible --report` reads a version printed alone under a `VERSION:` heading.
 

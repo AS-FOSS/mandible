@@ -6348,3 +6348,13 @@ entry's `tools` field and nothing else. It does not get a new entry.
 - tools: strace
 - handling: Fixed. Two or more rows straight under an option head, deeper than it, each a number, a comma, a word, a colon and a text, are the option's values. The value is kept as printed without the colon (`1, anywhere`), and the lines that wrap under a row belong to its text. Fixture: `corpus/strace/6.8`.
 - fleet: pending
+
+### S-290: a short option names a setting by keyword, and its long spelling repeats it
+
+- id: S-290
+- looks like: |
+      -e decode-fds=SET, --decode-fds=SET
+                     what kinds of file descriptor information details to decode
+- tools: strace
+- handling: Fixed. When a short option's value is `NAME=X` and the long spelling on the same row is `--NAME=X` with the same `X`, the row has one value `X`, joined to the long spelling by `=`. The short spelling carries the keyword `NAME` (`Spelling::keyword`), so it is `-e decode-fds` and never a bare `-e`. The page draws `--decode-fds=SET` with `or -e decode-fds=SET` beneath it. Search finds the row by `-e` or by the keyword. `-p PID, --attach=PID` and `-E VAR=VAL, --env=VAR=VAL` are not this shape. Fixture: `corpus/strace/6.8`.
+- fleet: pending

@@ -108,6 +108,14 @@ pub struct Spelling {
     /// shorthand, and identity should not depend on how much of a name a
     /// particular row happened to abbreviate.
     pub abbrev: Option<usize>,
+    /// The word a tool writes after a short option to name one setting,
+    /// for a row such as `-e decode-fds=SET, --decode-fds=SET`: the short
+    /// spelling is `-e` with keyword `decode-fds`, and the row has one
+    /// value, `SET`. [`Spelling::render`], [`Spelling::typed`] and
+    /// [`Spelling::written`] carry it (`-e decode-fds`), so it is never a
+    /// bare `-e`. `None` for every other spelling.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub keyword: Option<String>,
 }
 
 impl Spelling {
@@ -118,6 +126,7 @@ impl Spelling {
             dashes: Dashes::Single,
             negation: None,
             abbrev: None,
+            keyword: None,
         }
     }
 
@@ -128,6 +137,7 @@ impl Spelling {
             dashes: Dashes::Double,
             negation: None,
             abbrev: None,
+            keyword: None,
         }
     }
 
@@ -138,6 +148,7 @@ impl Spelling {
             dashes: Dashes::Single,
             negation: None,
             abbrev: None,
+            keyword: None,
         }
     }
 
@@ -150,6 +161,7 @@ impl Spelling {
             dashes: Dashes::None,
             negation: None,
             abbrev: None,
+            keyword: None,
         }
     }
 
@@ -161,6 +173,9 @@ impl Spelling {
     /// and `negatable` wins if they ever were: `--[no-]name` is a rendering
     /// convention with nothing analogous to abbreviate.
     pub fn render(&self) -> String {
+        if let Some(keyword) = &self.keyword {
+            return format!("{}{} {keyword}", self.dash_prefix(), self.name);
+        }
         if self.negation == Some(Negation::NoPrefix) {
             return format!("{}[no-]{}", self.dash_prefix(), self.name);
         }
@@ -194,10 +209,14 @@ impl Spelling {
     /// returns; a reader who wants the negation types the `no-` themselves,
     /// exactly as they would have read it off the row.
     pub fn typed(&self) -> String {
-        format!("{}{}", self.dash_prefix(), self.name)
+        match &self.keyword {
+            Some(keyword) => format!("{}{} {keyword}", self.dash_prefix(), self.name),
+            None => format!("{}{}", self.dash_prefix(), self.name),
+        }
     }
 
-    fn dash_prefix(&self) -> &'static str {
+    /// The dashes in front of the name, as drawn.
+    pub fn dash_prefix(&self) -> &'static str {
         match self.dashes {
             Dashes::None => "",
             Dashes::Single => "-",
@@ -578,6 +597,7 @@ impl Entity {
                 },
                 negation: negatable.then_some(Negation::NoPrefix),
                 abbrev: None,
+                keyword: None,
             });
         }
         e
@@ -599,9 +619,9 @@ impl Entity {
 
     /// The short spelling, if this entity has one: one dash, one character.
     pub fn short_spelling(&self) -> Option<&Spelling> {
-        self.spellings
-            .iter()
-            .find(|s| matches!(s.dashes, Dashes::Single) && s.name.chars().count() == 1)
+        self.spellings.iter().find(|s| {
+            matches!(s.dashes, Dashes::Single) && s.name.chars().count() == 1 && s.keyword.is_none()
+        })
     }
 
     /// The short letter, if this entity has one: `Some('i')` for `-i`.
@@ -951,6 +971,7 @@ mod tests {
                     dashes: Dashes::Double,
                     negation: Some(Negation::NoPrefix),
                     abbrev: None,
+                    keyword: None,
                 }],
                 expected_spelling: "--[no-]staged",
                 expected_key: Some(FlagKey::Long("staged".into())),
@@ -967,6 +988,7 @@ mod tests {
                         dashes: Dashes::Double,
                         negation: Some(Negation::NoPrefix),
                         abbrev: None,
+                        keyword: None,
                     },
                 ],
                 expected_spelling: "-S, --[no-]staged",
@@ -1212,6 +1234,7 @@ mod tests {
             dashes: Dashes::Single,
             negation: None,
             abbrev: Some(1),
+            keyword: None,
         };
         assert_eq!(ip_resolve.render(), "-r[esolve]");
         assert_eq!(ip_resolve.typed(), "-resolve");
@@ -1221,6 +1244,7 @@ mod tests {
             dashes: Dashes::Single,
             negation: None,
             abbrev: Some(2),
+            keyword: None,
         };
         assert_eq!(ip_rcvbuf.render(), "-rc[vbuf]");
         assert_eq!(ip_rcvbuf.typed(), "-rcvbuf");
@@ -1230,6 +1254,7 @@ mod tests {
             dashes: Dashes::Double,
             negation: None,
             abbrev: Some(2),
+            keyword: None,
         };
         assert_eq!(brief.render(), "--br[ief]");
         assert_eq!(brief.typed(), "--brief");

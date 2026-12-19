@@ -180,6 +180,12 @@ fn parse_rendered_spelling(rendered: &str) -> Spelling {
         spelling.negation = Some(mandible_core::Negation::Bang);
         return spelling;
     }
+    // A short spelling that carries a keyword renders as `-e decode-fds`.
+    if let Some((head, keyword)) = rendered.split_once(' ') {
+        let mut spelling = parse_rendered_spelling(head);
+        spelling.keyword = Some(keyword.to_string());
+        return spelling;
+    }
     // The end-of-options marker is stored as a bare "--", not a long flag named "".
     if rendered == "--" {
         return Spelling::bare("--");
@@ -197,6 +203,7 @@ fn parse_rendered_spelling(rendered: &str) -> Spelling {
             dashes,
             negation: Some(mandible_core::Negation::NoPrefix),
             abbrev: None,
+            keyword: None,
         };
     }
     // An abbreviation bracket: "r[esolve]" -> name "resolve", abbrev
@@ -210,6 +217,7 @@ fn parse_rendered_spelling(rendered: &str) -> Spelling {
                 dashes,
                 negation: None,
                 abbrev: Some(prefix.chars().count()),
+                keyword: None,
             };
         }
     }
@@ -218,6 +226,7 @@ fn parse_rendered_spelling(rendered: &str) -> Spelling {
         dashes,
         negation: None,
         abbrev: None,
+        keyword: None,
     }
 }
 

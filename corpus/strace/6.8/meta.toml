@@ -75,7 +75,3 @@ must_not_describe = { "-e" = "options:", "--trace" = "groups:", "--status" = "st
 [contract.must_value_name]
 "--inject" = "[:when=WHEN]"
 "--trace" = "|none}"
-
-[xfail]
-broken = true
-reason = "[S-290] -e NAME=X beside --NAME=X is read as one value NAME=X, and the short spelling is a bare -e"

@@ -85,7 +85,7 @@ fn emphasize(lines: &mut [Line<'static>], entity: &Entity, marks: &PageMarks<'_>
         let Some((line, at)) = find_spelling(&texts, &spelling.name) else {
             continue;
         };
-        let lead = spelling.typed().chars().count() - spelling.name.chars().count();
+        let lead = spelling.dash_prefix().chars().count();
         for (n, form) in mandible_search::spelling_forms(spelling).iter().enumerate() {
             let chars: Vec<char> = form.chars().collect();
             for i in mandible_search::substring_indices(form, marks.query) {

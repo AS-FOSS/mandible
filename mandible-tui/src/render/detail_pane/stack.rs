@@ -28,7 +28,10 @@ fn or_column(layout: SectionLayout) -> usize {
 /// lacking one of them keeps the other; a row with neither keeps its
 /// first spelling. Display order only, the IR is untouched.
 fn main_indices(flag: &Entity) -> Vec<usize> {
-    let short = flag.spellings.iter().position(|s| is_drawn_short(flag, s));
+    let short = flag
+        .spellings
+        .iter()
+        .position(|s| is_drawn_short(flag, s) && s.keyword.is_none());
     let long = flag
         .spellings
         .iter()
@@ -128,7 +131,7 @@ pub(super) fn plan(flag: &Entity, layout: SectionLayout, width: usize) -> Option
     let main = main_text(flag);
     let rest: Vec<String> = (0..flag.spellings.len())
         .filter(|i| !picked.contains(i))
-        .map(|i| spelling_text(flag, i))
+        .map(|i| stacked_text(flag, i))
         .collect();
     if rest.is_empty() {
         return None;
@@ -139,6 +142,16 @@ pub(super) fn plan(flag: &Entity, layout: SectionLayout, width: usize) -> Option
         + display_width(&main)
         + display_width(&flag_value_suffix(flag));
     (head <= width).then_some(Stack { main, rest })
+}
+
+/// How a spelling is drawn on an `or` line. One that carries a keyword
+/// takes the row's value after an `=`: `-e decode-fds=SET`.
+fn stacked_text(flag: &Entity, i: usize) -> String {
+    let text = spelling_text(flag, i);
+    match (&flag.spellings[i].keyword, &flag.value_name) {
+        (Some(_), Some(value)) => format!("{text}={value}"),
+        _ => text,
+    }
 }
 
 /// The gap and placeholder that follow a row's spellings, as drawn.

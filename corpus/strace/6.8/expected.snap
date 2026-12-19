@@ -172,10 +172,11 @@ flags:
     sources:
     - help-text
 - spellings:
-  - -e
+  - -e trace
   - --trace
-  value_name: trace=[!][?]{{SYSCALL|GROUP|all|/REGEX}[@64|@32|@x32]|none}
+  value_name: '[!][?]{{SYSCALL|GROUP|all|/REGEX}[@64|@32|@x32]|none}'
   value_kind: Required
+  optional_join: equals
   choices:
   - '%clock'
   - '%creds'
@@ -200,20 +201,22 @@ flags:
     sources:
     - help-text
 - spellings:
-  - -e
+  - -e signal
   - --signal
-  value_name: signal=SET
+  value_name: SET
   value_kind: Required
+  optional_join: equals
   group: 'Filtering:'
   description: trace only the specified set of signals print only the signals from SET
   provenance:
     sources:
     - help-text
 - spellings:
-  - -e
+  - -e status
   - --status
-  value_name: status=SET
+  value_name: SET
   value_kind: Required
+  optional_join: equals
   choices:
   - successful
   - failed
@@ -226,10 +229,11 @@ flags:
     sources:
     - help-text
 - spellings:
-  - -e
+  - -e trace-fds
   - --trace-fds
-  value_name: trace-fds=SET
+  value_name: SET
   value_kind: Required
+  optional_join: equals
   group: 'Filtering:'
   description: trace operations on file descriptors from SET
   provenance:
@@ -272,60 +276,66 @@ flags:
     sources:
     - help-text
 - spellings:
-  - -e
+  - -e abbrev
   - --abbrev
-  value_name: abbrev=SET
+  value_name: SET
   value_kind: Required
+  optional_join: equals
   group: 'Output format:'
   description: abbreviate output for the syscalls in SET
   provenance:
     sources:
     - help-text
 - spellings:
-  - -e
+  - -e verbose
   - --verbose
-  value_name: verbose=SET
+  value_name: SET
   value_kind: Required
+  optional_join: equals
   group: 'Output format:'
   description: dereference structures for the syscall in SET
   provenance:
     sources:
     - help-text
 - spellings:
-  - -e
+  - -e raw
   - --raw
-  value_name: raw=SET
+  value_name: SET
   value_kind: Required
+  optional_join: equals
   group: 'Output format:'
   description: print undecoded arguments for the syscalls in SET
   provenance:
     sources:
     - help-text
 - spellings:
-  - -e
+  - -e read
   - --read
-  value_name: read=SET
+  value_name: SET
   value_kind: Required
+  optional_join: equals
   group: 'Output format:'
   description: dump the data read from the file descriptors in SET
   provenance:
     sources:
     - help-text
 - spellings:
-  - -e
+  - -e write
   - --write
-  value_name: write=SET
+  value_name: SET
   value_kind: Required
+  optional_join: equals
   group: 'Output format:'
   description: dump the data written to the file descriptors in SET
   provenance:
     sources:
     - help-text
 - spellings:
-  - -e
+  - -e quiet
   - --quiet
-  value_name: quiet=SET
+  value_name: SET
   value_kind: Required
+  optional_join: equals
   choices:
   - attach
   - exit
@@ -338,20 +348,22 @@ flags:
     sources:
     - help-text
 - spellings:
-  - -e
+  - -e kvm
   - --kvm
-  value_name: kvm=vcpu
+  value_name: vcpu
   value_kind: Required
+  optional_join: equals
   group: 'Output format:'
   description: print exit reason of kvm vcpu
   provenance:
     sources:
     - help-text
 - spellings:
-  - -e
+  - -e decode-fds
   - --decode-fds
-  value_name: decode-fds=SET
+  value_name: SET
   value_kind: Required
+  optional_join: equals
   choices:
   - name: dev
     description: device major/minor for block/char device files
@@ -679,20 +691,22 @@ flags:
     sources:
     - help-text
 - spellings:
-  - -e
+  - -e inject
   - --inject
-  value_name: inject=SET[:error=ERRNO|:retval=VALUE][:signal=SIG][:syscall=SYSCALL][:delay_enter=DELAY][:delay_exit=DELAY][:poke_enter=@argN=DATAN,@argM=DATAM...][:poke_exit=@argN=DATAN,@argM=DATAM...][:when=WHEN]
+  value_name: SET[:error=ERRNO|:retval=VALUE][:signal=SIG][:syscall=SYSCALL][:delay_enter=DELAY][:delay_exit=DELAY][:poke_enter=@argN=DATAN,@argM=DATAM...][:poke_exit=@argN=DATAN,@argM=DATAM...][:when=WHEN]
   value_kind: Required
+  optional_join: equals
   group: 'Tampering:'
   description: 'perform syscall tampering for the syscalls in SET delay: microseconds or NUMBER{s|ms|us|ns} when: FIRST[..LAST][+[STEP]]'
   provenance:
     sources:
     - help-text
 - spellings:
-  - -e
+  - -e fault
   - --fault
-  value_name: fault=SET[:error=ERRNO][:when=WHEN]
+  value_name: SET[:error=ERRNO][:when=WHEN]
   value_kind: Required
+  optional_join: equals
   group: 'Tampering:'
   description: synonym for -e inject with default ERRNO set to ENOSYS.
   provenance:

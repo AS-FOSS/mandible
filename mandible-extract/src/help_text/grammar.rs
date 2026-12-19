@@ -127,6 +127,15 @@ fn parse_unmarked_flag_spec(input: &str) -> FlagSpec {
     if let Some(spec) = parse_range_head(rest) {
         return spec;
     }
+    if let Some((keyword, plain)) = spec_parts::keyword_pair(rest) {
+        let mut spec = parse_unmarked_flag_spec(&plain);
+        if let [short, long] = spec.spellings.as_mut_slice() {
+            if long.name == keyword {
+                short.keyword = Some(keyword);
+                return spec;
+            }
+        }
+    }
     let mut spec = FlagSpec::default();
     // The text right after the last spelling collected, before any
     // separator is skipped: it tells how an optional value joins.
@@ -733,6 +742,7 @@ fn try_alias_position_single_dash_long(input: &str) -> Option<(Spelling, &str)> 
             dashes: Dashes::Single,
             negation: None,
             abbrev: None,
+            keyword: None,
         },
         after_run,
     ))
@@ -804,6 +814,7 @@ fn try_prefix_bracket(after_dash: &str) -> Option<(Spelling, &str)> {
                 dashes: Dashes::Single,
                 negation: None,
                 abbrev: None,
+                keyword: None,
             },
             &rest[end..],
         )
@@ -839,6 +850,7 @@ fn try_short(input: &str) -> Option<(Spelling, &str)> {
                     dashes: Dashes::Single,
                     negation: None,
                     abbrev: Some(prefix_len),
+                    keyword: None,
                 },
                 rest,
             ));
@@ -862,6 +874,7 @@ fn try_short(input: &str) -> Option<(Spelling, &str)> {
                 dashes: Dashes::Single,
                 negation: None,
                 abbrev: None,
+                keyword: None,
             },
             after_run,
         ));
@@ -888,6 +901,7 @@ fn try_short(input: &str) -> Option<(Spelling, &str)> {
                 dashes: Dashes::Single,
                 negation: None,
                 abbrev: None,
+                keyword: None,
             },
             after_run,
         ));
@@ -1037,6 +1051,7 @@ fn try_long(input: &str) -> Option<(Spelling, &str)> {
                     dashes: Dashes::Double,
                     negation: None,
                     abbrev: Some(name.chars().count()),
+                    keyword: None,
                 },
                 rest,
             ));
@@ -1048,6 +1063,7 @@ fn try_long(input: &str) -> Option<(Spelling, &str)> {
             dashes: Dashes::Double,
             negation: negatable.then_some(Negation::NoPrefix),
             abbrev: None,
+            keyword: None,
         },
         s,
     ))
