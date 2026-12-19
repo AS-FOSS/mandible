@@ -19,6 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 ### Fixed
 
 - The apt repository did not receive 0.9.1 and kept serving 0.9.0 until 2026-12-19. A release now fails when apt does not serve it.
+- `serde_json` is updated past three security advisories (RUSTSEC-2026-0649, 0650 and 0659).
 
 ## [0.9.1] - 2026-11-14
 
