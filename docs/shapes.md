@@ -6326,3 +6326,25 @@ entry's `tools` field and nothing else. It does not get a new entry.
 - tools: ip
 - handling: Fixed. A legend's text continues over every line indented deeper than the `NAME :=` line, until a blank line, a line holding `:=` or a line that is not deeper. Wrapped text under an open bracket still continues as before. Words in the longer text name no operand unless a legend defines them. Fixture: `corpus/ip/6.1.0-address`.
 - fleet: pending
+
+### S-287: a plural label and a comma list under an option are its values
+
+- id: S-287
+- looks like: |
+      -e EXPR        a qualifying expression: OPTION=[!]all or OPTION=[!]VAL1[,VAL2]...
+         options:    trace, abbrev, verbose, raw, signal, read, write, fault,
+                     inject, status, quiet, kvm, decode-fds
+- tools: strace
+- handling: Fixed. Inside an option's text, a lowercase plural word and a colon that start their own line, followed only by a comma list of three or more values, give the option its values. The list may wrap, and a name with a text in parentheses (`dev (device major/minor)`) is a value with that text. A word list that forgets the comma, every word opening with `%`, is split there. The label and the list leave the description. A singular label, a list with prose (`format: none, time, or unix; default is time`), and a list that runs into a sentence stay text. Fixture: `corpus/strace/6.8`.
+- fleet: pending
+
+### S-288: rows of a number, a word and a text under an option are its values
+
+- id: S-288
+- looks like: |
+      -I INTERRUPTIBLE, --interruptible=INTERRUPTIBLE
+         1, anywhere:   no signals are blocked
+         2, waiting:    fatal signals are blocked while decoding syscall (default)
+- tools: strace
+- handling: Fixed. Two or more rows straight under an option head, deeper than it, each a number, a comma, a word, a colon and a text, are the option's values. The value is kept as printed without the colon (`1, anywhere`), and the lines that wrap under a row belong to its text. Fixture: `corpus/strace/6.8`.
+- fleet: pending

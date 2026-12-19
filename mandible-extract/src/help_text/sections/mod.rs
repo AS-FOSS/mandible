@@ -106,6 +106,7 @@ mod usage_word_flags;
 mod valid_values_line;
 mod value_form_row;
 mod value_legend;
+mod value_list_rows;
 mod value_tail_row;
 mod word_grid;
 mod wrapped_flag_line;

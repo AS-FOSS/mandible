@@ -1072,7 +1072,18 @@ pub(super) fn scan_flags_block(
     // loop below can route each without its own lookahead.
     let choice_list_rows = mark_choice_list_rows(&rows);
     let sole_eq = mark_sole_equals_rows(&rows);
+    let mut value_rows = super::value_list_rows::mark(&rows, &choice_list_rows);
+    let mut skip_to = 0;
     for (row_idx, row) in rows.into_iter().enumerate() {
+        if row_idx < skip_to {
+            continue;
+        }
+        if let (Some((len, values)), Some(last)) = (value_rows[row_idx].take(), entries.last_mut())
+        {
+            super::value_list_rows::add(&mut last.2, values);
+            skip_to = row_idx + len;
+            continue;
+        }
         let plus_sigil_row = matches!(row, FlagsBlockRow::PlusSigil(_));
         let alt_sigil_row = matches!(row, FlagsBlockRow::AlternationSigil(_));
         let before = entries.len();

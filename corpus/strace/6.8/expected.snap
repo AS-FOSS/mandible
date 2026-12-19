@@ -17,8 +17,22 @@ flags:
   - -e
   value_name: EXPR
   value_kind: Required
+  choices:
+  - trace
+  - abbrev
+  - verbose
+  - raw
+  - signal
+  - read
+  - write
+  - fault
+  - inject
+  - status
+  - quiet
+  - kvm
+  - decode-fds
   group: 'General:'
-  description: 'a qualifying expression: OPTION=[!]all or OPTION=[!]VAL1[,VAL2]... options: trace, abbrev, verbose, raw, signal, read, write, fault, inject, status, quiet, kvm, decode-fds'
+  description: 'a qualifying expression: OPTION=[!]all or OPTION=[!]VAL1[,VAL2]...'
   provenance:
     sources:
     - help-text
@@ -137,8 +151,16 @@ flags:
   - --interruptible
   value_name: INTERRUPTIBLE
   value_kind: Required
+  choices:
+  - name: 1, anywhere
+    description: no signals are blocked
+  - name: 2, waiting
+    description: fatal signals are blocked while decoding syscall (default)
+  - name: 3, never
+    description: fatal signals are always blocked (default if '-o FILE PROG')
+  - name: 4, never_tstp
+    description: fatal signals and SIGTSTP (^Z) are always blocked (useful to make 'strace -o FILE PROG' not stop on ^Z)
   group: 'Tracing:'
-  description: '1, anywhere: no signals are blocked 2, waiting: fatal signals are blocked while decoding syscall (default) 3, never: fatal signals are always blocked (default if ''-o FILE PROG'') 4, never_tstp: fatal signals and SIGTSTP (^Z) are always blocked (useful to make ''strace -o FILE PROG'' not stop on ^Z)'
   provenance:
     sources:
     - help-text
@@ -154,8 +176,26 @@ flags:
   - --trace
   value_name: trace=[!][?]{{SYSCALL|GROUP|all|/REGEX}[@64|@32|@x32]|none}
   value_kind: Required
+  choices:
+  - '%clock'
+  - '%creds'
+  - '%desc'
+  - '%file'
+  - '%fstat'
+  - '%fstatfs'
+  - '%ipc'
+  - '%lstat'
+  - '%memory'
+  - '%net'
+  - '%process'
+  - '%pure'
+  - '%signal'
+  - '%stat'
+  - '%%stat'
+  - '%statfs'
+  - '%%statfs'
   group: 'Filtering:'
-  description: 'trace only specified syscalls. groups: %clock, %creds, %desc, %file, %fstat, %fstatfs %ipc, %lstat, %memory, %net, %process, %pure, %signal, %stat, %%stat, %statfs, %%statfs'
+  description: trace only specified syscalls.
   provenance:
     sources:
     - help-text
@@ -174,8 +214,14 @@ flags:
   - --status
   value_name: status=SET
   value_kind: Required
+  choices:
+  - successful
+  - failed
+  - unfinished
+  - unavailable
+  - detached
   group: 'Filtering:'
-  description: 'print only system calls with the return statuses in SET statuses: successful, failed, unfinished, unavailable, detached'
+  description: print only system calls with the return statuses in SET
   provenance:
     sources:
     - help-text
@@ -280,8 +326,14 @@ flags:
   - --quiet
   value_name: quiet=SET
   value_kind: Required
+  choices:
+  - attach
+  - exit
+  - path-resolution
+  - personality
+  - thread-execve
   group: 'Output format:'
-  description: 'suppress various informational messages messages: attach, exit, path-resolution, personality, thread-execve'
+  description: suppress various informational messages
   provenance:
     sources:
     - help-text
@@ -300,8 +352,19 @@ flags:
   - --decode-fds
   value_name: decode-fds=SET
   value_kind: Required
+  choices:
+  - name: dev
+    description: device major/minor for block/char device files
+  - name: path
+    description: file path
+  - name: pidfd
+    description: associated PID for pidfds
+  - name: socket
+    description: protocol-specific information for socket descriptors
+  - name: signalfd
+    description: signal masks for signalfds
   group: 'Output format:'
-  description: 'what kinds of file descriptor information details to decode details: dev (device major/minor for block/char device files) path (file path), pidfd (associated PID for pidfds), socket (protocol-specific information for socket descriptors), signalfd (signal masks for signalfds)'
+  description: what kinds of file descriptor information details to decode
   provenance:
     sources:
     - help-text
@@ -499,8 +562,12 @@ flags:
   - --const-print-style
   value_name: FORMAT
   value_kind: Required
+  choices:
+  - raw
+  - abbrev
+  - verbose
   group: 'Output format:'
-  description: 'set the FORMAT for printing of named constants and flags formats: raw, abbrev, verbose'
+  description: set the FORMAT for printing of named constants and flags
   provenance:
     sources:
     - help-text
