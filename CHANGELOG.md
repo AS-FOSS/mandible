@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+
+- Nix: the new `latest` branch always holds the newest release, so `nix run github:AS-FOSS/mandible/latest` runs released code only. The address without `/latest` keeps working and follows `main`.
+
 ## [0.9.1] - 2026-11-14
 
 ### Added

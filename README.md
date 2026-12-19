@@ -68,7 +68,7 @@ sudo dnf install mandible
 **Nix**
 
 ```console
-nix run github:AS-FOSS/mandible
+nix run github:AS-FOSS/mandible/latest
 ```
 
 **Homebrew** (macOS or Linux)

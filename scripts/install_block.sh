@@ -37,7 +37,7 @@ block "Fedora / EPEL (COPR repository)" \
   'sudo dnf copr enable as-foss/mandible' \
   'sudo dnf install mandible'
 block "Nix" \
-  'nix run github:AS-FOSS/mandible'
+  'nix run github:AS-FOSS/mandible/latest'
 block "Cargo" \
   'cargo binstall mandible' \
   'cargo install mandible'

@@ -105,10 +105,8 @@ jobs:
             exit 1
           fi
 
-  # `nix run` builds from the flake at the default branch, so this asserts
-  # what a `nix run` user gets *today* — which tracks main, not the last
-  # tag. It goes red between a release and the version bump that follows it,
-  # and that is a true statement about the channel, not a flaky job.
+  # `nix run` builds from the flake on the `latest` branch, which the
+  # release workflow moves to each release.
   nix:
     name: nix run (${{ matrix.os }})
     needs: resolve
@@ -128,7 +126,7 @@ jobs:
           # No `mandible` on PATH afterwards by design — `nix run` is the
           # install-free channel, so the command under test is the whole
           # invocation the README prints.
-          got="$(nix run github:AS-FOSS/mandible -- --version | head -n1 | awk '{print $NF}')"
+          got="$(nix run github:AS-FOSS/mandible/latest -- --version | head -n1 | awk '{print $NF}')"
           echo "nix (${{ matrix.os }}): mandible --version -> ${got}, expected ${EXPECTED}"
           if [ "${got}" != "${EXPECTED}" ]; then
             echo "::error::nix (${{ matrix.os }}) ran ${got}, expected ${EXPECTED}" >&2

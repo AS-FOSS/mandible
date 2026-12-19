@@ -507,6 +507,35 @@ jobs:
           gh api graphql --input commit.json > commit-result.json
           jq -r '.data.createCommitOnBranch.commit.url' commit-result.json
 
+  # Move the `latest` branch to the release that was just published, so
+  # `github:AS-FOSS/mandible/latest` is always the newest one. A job here
+  # and not an `on: release` workflow: GitHub starts no workflow for a
+  # release that `github.token` created, which is how this one is made.
+  # `force=false` means the branch only moves forward. Nobody pushes to it
+  # by hand.
+  latest:
+    name: move the latest branch
+    needs: [release]
+    if: startsWith(github.ref, 'refs/tags/') && !contains(github.ref_name, '-')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - name: Point latest at the tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+          BRANCH: latest
+        run: |
+          sha="$(gh api "repos/$REPO/commits/$TAG" --jq .sha)"
+          if gh api "repos/$REPO/branches/$BRANCH" --silent 2>/dev/null; then
+            gh api -X PATCH "repos/$REPO/git/refs/heads/$BRANCH" -f sha="$sha" -F force=false
+          else
+            gh api -X POST "repos/$REPO/git/refs" -f ref="refs/heads/$BRANCH" -f sha="$sha"
+          fi
+
   # Tell AS-FOSS/mandible-apt to rebuild the apt repository around the
   # release that was just published. That repository indexes the .deb
   # assets from this project's releases and serves them over GitHub Pages;
@@ -530,7 +559,7 @@ jobs:
     needs: [release]
     if: startsWith(github.ref, 'refs/tags/')
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 15
     steps:
       - name: Dispatch a rebuild to AS-FOSS/mandible-apt
         env:
@@ -552,6 +581,29 @@ jobs:
             -F "client_payload[tag]=${tag}"
 
           echo "dispatched a rebuild of ${APT_REPO} for ${tag}"
+
+      # A dispatch only starts the other repository's build. Without this
+      # wait, a build that fails there leaves this run green and apt users
+      # on the previous version.
+      - name: Wait until apt serves this version
+        run: |
+          version="${{ inputs.version || github.ref_name }}"
+          version="${version#v}"
+          base="https://as-foss.github.io/mandible-apt/dists/stable/main"
+          for _ in $(seq 1 40); do
+            missing=""
+            for arch in amd64 arm64; do
+              curl -fsSL "${base}/binary-${arch}/Packages?run=${RANDOM}" 2>/dev/null \
+                | grep -xF "Version: ${version}-1" >/dev/null || missing="${missing} ${arch}"
+            done
+            if [ -z "${missing}" ]; then
+              echo "apt serves ${version} on both architectures"
+              exit 0
+            fi
+            sleep 15
+          done
+          echo "::error::apt does not serve ${version} for:${missing}. Read the publish run in AS-FOSS/mandible-apt, then: gh workflow run publish.yml -R AS-FOSS/mandible-apt -f tag=v${version}" >&2
+          exit 1
 
   # Build the SRPM and hand it to COPR, which does the per-chroot builds.
   #
