@@ -200,10 +200,29 @@ fn repeats_one_letter(run: &str) -> bool {
     (2..=3).contains(&run.chars().count()) && first.is_some_and(|f| run.chars().all(|c| c == f))
 }
 
-/// True for a spelling [`doubled_short`] read. Its row may name two longs
-/// side by side (`-ff, --follow-forks --output-separately`).
+/// True when `spelling` is a lowercase or mixed-case single-dash letter run
+/// of two or more letters whose tail starts with a comma: its value is
+/// glued to that comma (`-Wa,<options>`). A doubled letter is never one.
+/// S-116.
+pub(super) fn comma_glued_name(spelling: &Spelling, tail: &str) -> bool {
+    matches!(spelling.dashes, Dashes::Single)
+        && spelling.name.chars().count() > 1
+        && spelling.name.chars().all(|c| c.is_ascii_alphabetic())
+        && !spelling.name.chars().all(|c| c.is_ascii_uppercase())
+        && !is_doubled_short(spelling)
+        && tail.starts_with(',')
+}
+
+/// True for a spelling [`doubled_short`] read.
 pub(super) fn is_doubled_short(spelling: &Spelling) -> bool {
     matches!(spelling.dashes, Dashes::Single) && repeats_one_letter(&spelling.name)
+}
+
+/// True when `spec` opens with a spelling [`doubled_short`] read: its row
+/// may name two longs side by side (`-ff, --follow-forks
+/// --output-separately`).
+pub(super) fn has_doubled_head(spec: &FlagSpec) -> bool {
+    spec.spellings.first().is_some_and(is_doubled_short)
 }
 
 impl FlagSpec {

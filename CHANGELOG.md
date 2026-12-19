@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+
+- [S-283] strace's doubled-letter options (`-tt`, `-ttt`, `-DD`, `-DDD`, `-qq`, `-qqq`, `-xx`, `-yy`, `-ff`) are their own spellings with the long option's value, instead of a single letter with an invented value. Maven's `-ff` is read the same way.
+- [S-282] strace's `-e inject` and `-e trace` are one option each, with both spellings, the whole value and the text, instead of two rows.
+- [S-261] pygettext3's `-X` and `--no-docstrings` are one option.
+- [S-031] readelf's `-T --silent-truncation` keeps its whole description and no invented value.
+
 ## [0.9.2] - 2026-12-19
 
 ### Changed

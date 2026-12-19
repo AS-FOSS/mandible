@@ -251,7 +251,9 @@ pub(super) fn extend_open_head(last: &mut super::FlagRowEntry, text: &str) -> bo
 /// value. The head text and the index of the first line past it.
 fn read_wrapped_head(lines: &[&str], at: usize) -> Option<(String, usize)> {
     let first = lines[at];
-    if !looks_like_flag_start(first.trim_start()) || find_multi_space_gap(first.trim_start()).is_some() {
+    if !looks_like_flag_start(first.trim_start())
+        || find_multi_space_gap(first.trim_start()).is_some()
+    {
         return None;
     }
     let mut text = first.trim().to_string();

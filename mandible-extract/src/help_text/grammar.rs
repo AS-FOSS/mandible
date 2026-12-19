@@ -171,7 +171,7 @@ fn parse_unmarked_flag_spec(input: &str) -> FlagSpec {
             // run, a later bare-whitespace spelling is not a continuation
             // — it's the next thing on the line (dpkg-split's `-a|--auto
             // -o <complete> <part>`). See docs/shapes.md S-083.
-            let doubled_head = spec.spellings.first().is_some_and(spec_parts::is_doubled_short);
+            let doubled_head = spec_parts::has_doubled_head(&spec);
             if !explicit && saw_explicit_anywhere && !doubled_head {
                 break;
             }
@@ -243,13 +243,7 @@ fn parse_unmarked_flag_spec(input: &str) -> FlagSpec {
                 // still starting `,`: the tool's own invocation requires
                 // that comma, so the value about to be read must render
                 // glued to it, never with the usual space.
-                if matches!(spelling.dashes, Dashes::Single)
-                    && spelling.name.chars().count() > 1
-                    && spelling.name.chars().all(|c| c.is_ascii_alphabetic())
-                    && !spelling.name.chars().all(|c| c.is_ascii_uppercase())
-                    && !spec_parts::is_doubled_short(&spelling)
-                    && tail.starts_with(',')
-                {
+                if spec_parts::comma_glued_name(&spelling, tail) {
                     spec.value_prefix = Some(',');
                 }
                 saw_explicit_anywhere |= explicit;
