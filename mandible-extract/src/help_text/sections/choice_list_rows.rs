@@ -7,15 +7,9 @@
 use super::flag_rows::{FlagRowEntry, FlagsBlockRow, MIN_NESTED_TABLE_ROWS};
 use super::*;
 
-/// True when a continuation line, once trimmed, is nothing but a
-/// colon-terminated introducer sentence for a list nested directly below
-/// it. Never itself flag-shaped, and never empty once the trailing colon
-/// is stripped — a bare `:` alone introduces nothing. The caller
-/// ([`mark`]) trusts this only once
-/// [`MIN_NESTED_TABLE_ROWS`] further [`looks_like_item`] rows
-/// confirm a real list follows, so an ordinary description sentence that
-/// happens to end in `:` with nothing list-shaped beneath it is never
-/// mistaken for this. See docs/shapes.md S-168.
+/// True when a continuation line is a colon-terminated sentence that
+/// introduces a list below it, and is not itself flag-shaped. [`mark`]
+/// trusts it only once enough [`looks_like_item`] rows follow.
 pub(super) fn looks_like_introducer(text: &str) -> bool {
     let trimmed = text.trim();
     let Some(body) = trimmed.strip_suffix(':') else {
@@ -25,18 +19,9 @@ pub(super) fn looks_like_introducer(text: &str) -> bool {
     !body.is_empty() && !looks_like_flag_start(body) && !looks_like_bracket_flag_row(body)
 }
 
-/// True when a continuation line is one list item in the shape
-/// [`looks_like_introducer`]'s own list is made of: a short
-/// run (at most six words) of bare, hyphen-joined words, with none of the
-/// sentence punctuation (`.`, `,`, `;`) an ordinary wrapped description
-/// carries, and — critically — no genuine column gap
-/// ([`find_multi_space_gap`]) anywhere in it. That gap is what tells this
-/// bare-name list apart from `as`'s own described sub-option rows
-/// (`c      omit false conditionals`, S-015's territory, a name *and* a
-/// description column, already handled by
-/// [`choice_description_sub_row`]): a plain list item is nothing but its
-/// own name. Matches `MIT-SHM`, `XVideo-MotionCompensation`, and the
-/// three-word `Generic Event Extension` alike. See docs/shapes.md S-168.
+/// True when a continuation line is one list item: at most six bare,
+/// hyphen-joined words with no sentence punctuation and no column gap.
+/// A gap marks a described sub-row (S-015), which is no plain item.
 fn looks_like_item(text: &str) -> bool {
     let trimmed = text.trim();
     if trimmed.is_empty() || find_multi_space_gap(trimmed).is_some() {
@@ -49,14 +34,9 @@ fn looks_like_item(text: &str) -> bool {
             .all(|w| !w.is_empty() && w.chars().all(|c| c.is_ascii_alphanumeric() || c == '-'))
 }
 
-/// `rows` indices that belong to a colon-introduced choice list — the
-/// introducer row itself, plus every item row beneath it — computed with
-/// the whole block's rows in view so [`scan_flags_block`]'s own folding
-/// loop needs no lookahead of its own. Requires at least
-/// [`MIN_NESTED_TABLE_ROWS`] item rows after the introducer, the same
-/// repetition floor every other nested-list recognizer in this file
-/// uses: one line alone is cheap to produce by coincidence, a real run of
-/// them is a list. See docs/shapes.md S-168.
+/// `rows` indices that belong to a colon-introduced choice list: the
+/// introducer row and every item row beneath it, at least
+/// [`MIN_NESTED_TABLE_ROWS`] of them.
 pub(super) fn mark(rows: &[FlagsBlockRow<'_>]) -> Vec<bool> {
     let mut marks = vec![false; rows.len()];
     let mut i = 0;
