@@ -175,22 +175,48 @@ fn value_table(rows: &[FlagsBlockRow<'_>], at: usize) -> Option<Taken> {
     (values.len() >= MIN_TABLE_ROWS).then_some((len, values))
 }
 
-/// For each row that opens a value list or a value table, the rows it takes
-/// and the values it holds. Rows in `claimed` belong to another reading.
-pub(super) fn mark(rows: &[FlagsBlockRow<'_>], claimed: &[bool]) -> Vec<Option<Taken>> {
-    let mut marks: Vec<Option<Taken>> = vec![None; rows.len()];
-    let mut at = 0;
-    while at < rows.len() {
-        let taken = if claimed[at] {
-            None
-        } else {
-            labelled_list(rows, at).or_else(|| value_table(rows, at))
-        };
-        let len = taken.as_ref().map_or(1, |(len, _)| *len);
-        marks[at] = taken;
-        at += len;
+/// The value lists and tables of one flags block, row by row.
+pub(super) struct ValueRows {
+    marks: Vec<Option<Taken>>,
+    skip_to: usize,
+}
+
+impl ValueRows {
+    /// Mark each row that opens a value list or a value table. Rows in
+    /// `claimed` belong to another reading.
+    pub(super) fn new(rows: &[FlagsBlockRow<'_>], claimed: &[bool]) -> ValueRows {
+        let mut marks: Vec<Option<Taken>> = vec![None; rows.len()];
+        let mut at = 0;
+        while at < rows.len() {
+            let taken = if claimed[at] {
+                None
+            } else {
+                labelled_list(rows, at).or_else(|| value_table(rows, at))
+            };
+            let len = taken.as_ref().map_or(1, |(len, _)| *len);
+            marks[at] = taken;
+            at += len;
+        }
+        ValueRows { marks, skip_to: 0 }
     }
-    marks
+
+    /// True when row `at` is taken: its values go to `owner`, the entry
+    /// above, and the rows it spans are skipped.
+    pub(super) fn take(
+        &mut self,
+        at: usize,
+        owner: Option<&mut (String, String, Vec<Value>)>,
+    ) -> bool {
+        if at < self.skip_to {
+            return true;
+        }
+        let (Some((len, values)), Some(owner)) = (self.marks[at].take(), owner) else {
+            return false;
+        };
+        add(&mut owner.2, values);
+        self.skip_to = at + len;
+        true
+    }
 }
 
 #[cfg(test)]

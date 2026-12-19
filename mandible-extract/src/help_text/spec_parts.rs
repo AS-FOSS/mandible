@@ -230,6 +230,19 @@ pub(super) fn keyword_pair(head: &str) -> Option<(String, String)> {
     })
 }
 
+/// The parse of a [`keyword_pair`] head by `parse`, with the keyword on the
+/// short spelling; `None` when the head is not that shape or reads as
+/// anything but one short and its long.
+pub(super) fn keyword_spec(head: &str, parse: fn(&str) -> FlagSpec) -> Option<FlagSpec> {
+    let (keyword, plain) = keyword_pair(head)?;
+    let mut spec = parse(&plain);
+    let [short, long] = spec.spellings.as_mut_slice() else {
+        return None;
+    };
+    (long.name == keyword).then(|| short.keyword = Some(keyword))?;
+    Some(spec)
+}
+
 /// True when `spelling` is a lowercase or mixed-case single-dash letter run
 /// of two or more letters whose tail starts with a comma: its value is
 /// glued to that comma (`-Wa,<options>`). A doubled letter is never one.

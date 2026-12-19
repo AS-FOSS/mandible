@@ -39,6 +39,7 @@ mod builtin_usage;
 mod bullet_values;
 mod bullets;
 mod caps_single_dash;
+mod choice_list_rows;
 mod command_aliases;
 mod command_list_rows;
 mod command_row_column;

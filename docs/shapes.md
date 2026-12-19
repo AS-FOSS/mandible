@@ -6316,17 +6316,6 @@ entry's `tools` field and nothing else. It does not get a new entry.
 - handling: Fixed. In a `|` list of lowercase words, the last choice may be a word followed by `:…` or `:...`. It is a value, kept as printed. Fixture: `corpus/kernel-install/255`.
 - fleet: full-`PATH` sweep of 2311 tools, 2026-12-20: only kernel-install changed (`--entry-token` from no values to five). No other tool changed.
 
-### S-289: the lines under a `NAME :=` line are its text
-
-- id: S-289
-- looks like: |
-      IFADDR := PREFIX | ADDR peer PREFIX
-                [ broadcast ADDR ] [ anycast ADDR ]
-                [ label IFNAME ] [ scope SCOPE-ID ] [ metric METRIC ]
-- tools: ip
-- handling: Fixed. A legend's text continues over every line indented deeper than the `NAME :=` line, until a blank line, a line holding `:=` or a line that is not deeper. Wrapped text under an open bracket still continues as before. Words in the longer text name no operand unless a legend defines them. Fixture: `corpus/ip/6.1.0-address`.
-- fleet: pending
-
 ### S-287: a plural label and a comma list under an option are its values
 
 - id: S-287
@@ -6336,7 +6325,7 @@ entry's `tools` field and nothing else. It does not get a new entry.
                      inject, status, quiet, kvm, decode-fds
 - tools: strace
 - handling: Fixed. Inside an option's text, a lowercase plural word and a colon that start their own line, followed only by a comma list of three or more values, give the option its values. The list may wrap, and a name with a text in parentheses (`dev (device major/minor)`) is a value with that text. A word list that forgets the comma, every word opening with `%`, is split there. The label and the list leave the description. A singular label, a list with prose (`format: none, time, or unix; default is time`), and a list that runs into a sentence stay text. Fixture: `corpus/strace/6.8`.
-- fleet: pending
+- fleet: full-`PATH` sweep of 2311 tools, 2026-12-20, against the build before the change: only strace changed (`-e`, `--trace`, `--status`, `--quiet`, `--decode-fds` and `-X` gained values, with the label and list gone from their text). No flag lost. ripgrep's `--hyperlink-format` `aliases:` list runs into a sentence, so it stays text.
 
 ### S-288: rows of a number, a word and a text under an option are its values
 
@@ -6347,7 +6336,18 @@ entry's `tools` field and nothing else. It does not get a new entry.
          2, waiting:    fatal signals are blocked while decoding syscall (default)
 - tools: strace
 - handling: Fixed. Two or more rows straight under an option head, deeper than it, each a number, a comma, a word, a colon and a text, are the option's values. The value is kept as printed without the colon (`1, anywhere`), and the lines that wrap under a row belong to its text. Fixture: `corpus/strace/6.8`.
-- fleet: pending
+- fleet: full-`PATH` sweep of 2311 tools, 2026-12-20: only strace's `-I` changed, from one run-on description to four values with their text. No flag lost.
+
+### S-289: the lines under a `NAME :=` line are its text
+
+- id: S-289
+- looks like: |
+      IFADDR := PREFIX | ADDR peer PREFIX
+                [ broadcast ADDR ] [ anycast ADDR ]
+                [ label IFNAME ] [ scope SCOPE-ID ] [ metric METRIC ]
+- tools: ip
+- handling: Fixed. A legend's text continues over every line indented deeper than the `NAME :=` line, until a blank line, a line holding `:=` or a line that is not deeper. Wrapped text under an open bracket still continues as before. Words in the longer text name no operand unless a legend defines them. Fixture: `corpus/ip/6.1.0-address`.
+- fleet: full-`PATH` sweep of 2311 tools, 2026-12-20: no root page changed. Of the 66 iproute2 command pages read before and after, 9 changed, all fuller (`ip address`, `ila`, `monitor`, `mrule`, `nexthop`, `ntable`, `ntbl`, `route`, `rule`); `ip route` shows 8 more defined operands and `ip rule` and `ip mrule` one more (`SUPPRESSOR`), each with its definition.
 
 ### S-290: a short option names a setting by keyword, and its long spelling repeats it
 
@@ -6357,4 +6357,4 @@ entry's `tools` field and nothing else. It does not get a new entry.
                      what kinds of file descriptor information details to decode
 - tools: strace
 - handling: Fixed. When a short option's value is `NAME=X` and the long spelling on the same row is `--NAME=X` with the same `X`, the row has one value `X`, joined to the long spelling by `=`. The short spelling carries the keyword `NAME` (`Spelling::keyword`), so it is `-e decode-fds` and never a bare `-e`. The page draws `--decode-fds=SET` with `or -e decode-fds=SET` beneath it. Search finds the row by `-e` or by the keyword. `-p PID, --attach=PID` and `-E VAR=VAL, --env=VAR=VAL` are not this shape. Fixture: `corpus/strace/6.8`.
-- fleet: pending
+- fleet: full-`PATH` sweep of 2311 tools, 2026-12-20: only strace changed, 14 rows (`-e` with `trace`, `signal`, `status`, `trace-fds`, `abbrev`, `verbose`, `raw`, `read`, `write`, `quiet`, `kvm`, `decode-fds`, `inject`, `fault`). No flag lost; each row now carries its keyword on the short spelling.

@@ -127,14 +127,8 @@ fn parse_unmarked_flag_spec(input: &str) -> FlagSpec {
     if let Some(spec) = parse_range_head(rest) {
         return spec;
     }
-    if let Some((keyword, plain)) = spec_parts::keyword_pair(rest) {
-        let mut spec = parse_unmarked_flag_spec(&plain);
-        if let [short, long] = spec.spellings.as_mut_slice() {
-            if long.name == keyword {
-                short.keyword = Some(keyword);
-                return spec;
-            }
-        }
+    if let Some(spec) = spec_parts::keyword_spec(rest, parse_unmarked_flag_spec) {
+        return spec;
     }
     let mut spec = FlagSpec::default();
     // The text right after the last spelling collected, before any
