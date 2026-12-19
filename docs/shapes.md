@@ -6263,7 +6263,7 @@ entry's `tools` field and nothing else. It does not get a new entry.
          rollback, down  Rollback the most recent migration
          help, h         Shows a list of commands or help for one command
 - tools: dbmate
-- handling: Fixed. In a command list, a name column of comma-joined command-shaped names is one command: the first name is the command and the others are its aliases. A row may have three or more names, and operand placeholders may follow the last one. A column with any non-name part is still dropped. pnpm prints the short alias first (`ln, link`) and is read by the ragged-row rule (S-104). Fixture: `corpus/dbmate/2.38.2`.
+- handling: Fixed. In a command list, a name column of comma-joined command-shaped names is one command: the first name is the command and the others are its aliases. A row may have three or more names, and operand placeholders may follow the last one. The row needs a description: a wrapped word list (`view, whoami`) is not a command. A column with any non-name part is still dropped. pnpm prints the short alias first (`ln, link`) and is read by the ragged-row rule (S-104). Fixture: `corpus/dbmate/2.38.2`.
 - fleet: pending
 
 ### S-283: a left-edge paragraph after the options is not the last option's values

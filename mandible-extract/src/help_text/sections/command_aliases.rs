@@ -6,9 +6,13 @@ use super::*;
 /// A command row's name column of comma-joined names, `rollback, down` or
 /// `a, b, c`: the first name is the command, the others its aliases. The
 /// last name may be followed by operand placeholders. `None` unless there
-/// is a comma and every name is command-shaped. See docs/shapes.md S-282.
-pub(super) fn aliased_command_names(row: &str) -> Option<(&str, Vec<&str>, Option<&str>)> {
-    if !row.contains(',') {
+/// is a comma, a description and command-shaped names throughout (a wrapped
+/// word list such as npm's `view, whoami` has no description). See docs/shapes.md S-282.
+pub(super) fn aliased_command_names<'a>(
+    row: &'a str,
+    desc: &str,
+) -> Option<(&'a str, Vec<&'a str>, Option<&'a str>)> {
+    if !row.contains(',') || desc.trim().is_empty() {
         return None;
     }
     let mut names: Vec<&str> = row.split(',').map(str::trim).collect();

@@ -642,7 +642,7 @@ pub(super) fn emit_subcommands(
         let (name, operand_spec) = if is_command_name_shaped(whole) {
             (whole, None)
         } else if let Some((name, rest, operands)) =
-            super::command_aliases::aliased_command_names(row_spelling)
+            super::command_aliases::aliased_command_names(row_spelling, &desc_text)
         {
             aliases = rest;
             (name, operands)
