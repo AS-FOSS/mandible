@@ -1,0 +1,157 @@
+name: pygettext3
+description: |-
+  pygettext -- Python equivalent of xgettext(1)
+
+  Many systems (Solaris, Linux, Gnu) provide extensive tools that ease the internationalization of C programs. Most of these tools are independent of the programming language and can be used from within Python programs. Martin von Loewis' work[1] helps considerably in this regard.
+
+  There's one problem though; xgettext is the program that scans source code looking for message strings, but it groks only C (or C++). Python introduces a few wrinkles, such as dual quoting characters, triple quoted strings, and raw strings. xgettext understands none of this.
+
+  Enter pygettext, which uses Python's standard tokenize module to scan Python source code, generating .pot files identical to what GNU xgettext[2] generates for C and C++ code. From there, the standard GNU tools can be used.
+
+  A word about marking Python strings as candidates for translation. GNU xgettext recognizes the following keywords: gettext, dgettext, dcgettext, and gettext_noop. But those can be a lot of text to include all over your code. C and C++ have a trick: they use the C preprocessor. Most internationalized C source includes a #define for gettext() to _() so that what has to be written in the source is much less. Thus these are both translatable strings:
+
+  Python of course has no preprocessor so this doesn't work so well. Thus, pygettext searches only for _() by default, but see the -k/--keyword flag below for how to augment this.
+
+  NOTE: pygettext attempts to be option and feature compatible with GNU xgettext where ever possible. However some options are still missing or are not fully implemented. Also, xgettext's use of command line switches with option arguments is broken, and in these cases, pygettext just defines additional switches.
+usage:
+- 'Usage: pygettext [options] inputfile ...'
+flags:
+- spellings:
+  - -a
+  - --extract-all
+  description: Extract all strings.
+  provenance:
+    sources:
+    - help-text
+- spellings:
+  - -d
+  - --default-domain
+  value_name: name
+  value_kind: Required
+  description: Rename the default output file from messages.pot to name.pot.
+  provenance:
+    sources:
+    - help-text
+- spellings:
+  - -E
+  - --escape
+  description: Replace non-ASCII characters with octal escape sequences.
+  provenance:
+    sources:
+    - help-text
+- spellings:
+  - -D
+  - --docstrings
+  description: Extract module, class, method, and function docstrings. These do not need to be wrapped in _() markers, and in fact cannot be for Python to consider them docstrings. (See also the -X option).
+  provenance:
+    sources:
+    - help-text
+- spellings:
+  - -h
+  - --help
+  description: Print this help message and exit.
+  provenance:
+    sources:
+    - help-text
+- spellings:
+  - -k
+  - --keyword
+  value_name: word
+  value_kind: Required
+  description: 'Keywords to look for in addition to the default set, which are: _ You can have multiple -k flags on the command line.'
+  provenance:
+    sources:
+    - help-text
+- spellings:
+  - -K
+  - --no-default-keywords
+  description: Disable the default set of keywords (see above). Any keywords explicitly added with the -k/--keyword option are still recognized.
+  provenance:
+    sources:
+    - help-text
+- spellings:
+  - --no-location
+  description: Do not write filename/lineno location comments.
+  provenance:
+    sources:
+    - help-text
+- spellings:
+  - -n
+  - --add-location
+  description: Write filename/lineno location comments indicating where each extracted string is found in the source. These lines appear before each msgid. The style of comments is controlled by the -S/--style option. This is the default.
+  provenance:
+    sources:
+    - help-text
+- spellings:
+  - -o
+  - --output
+  value_name: filename
+  value_kind: Required
+  description: Rename the default output file from messages.pot to filename. If filename is `-' then the output is sent to standard out.
+  provenance:
+    sources:
+    - help-text
+- spellings:
+  - -p
+  - --output-dir
+  value_name: dir
+  value_kind: Required
+  description: Output files will be placed in directory dir.
+  provenance:
+    sources:
+    - help-text
+- spellings:
+  - -S
+  - --style
+  value_name: stylename
+  value_kind: Required
+  description: 'Specify which style to use for location comments. Two styles are supported: Solaris # File: filename, line: line-number GNU #: filename:line The style name is case insensitive. GNU style is the default.'
+  provenance:
+    sources:
+    - help-text
+- spellings:
+  - -v
+  - --verbose
+  description: Print the names of the files being processed.
+  provenance:
+    sources:
+    - help-text
+- spellings:
+  - -V
+  - --version
+  description: Print the version of pygettext and exit.
+  provenance:
+    sources:
+    - help-text
+- spellings:
+  - -w
+  - --width
+  value_name: columns
+  value_kind: Required
+  description: Set width of output to columns.
+  provenance:
+    sources:
+    - help-text
+- spellings:
+  - -x
+  - --exclude-file
+  value_name: filename
+  value_kind: Required
+  description: Specify a file that contains a list of strings that are not be extracted from the input files. Each string to be excluded must appear on a line by itself in the file.
+  provenance:
+    sources:
+    - help-text
+- spellings:
+  - -X
+  - --no-docstrings
+  value_name: filename
+  value_kind: Required
+  description: Specify a file that contains a list of files (one per line) that should not have their docstrings extracted. This is only useful in conjunction with the -D option above.
+  provenance:
+    sources:
+    - help-text
+provenance:
+  sources:
+  - help-text
+  confidence: 0.5
+children_filled: true

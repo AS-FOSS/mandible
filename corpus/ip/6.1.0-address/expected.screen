@@ -46,8 +46,8 @@ USAGE ────────────────────────�
   ip address {save|flush} [ dev IFNAME ] [ scope SCOPE-ID ] [ to PREFIX ] [
       FLAG-LIST ] [ label LABEL ] [up]
   ip address [ show [ dev IFNAME ] [ scope SCOPE-ID ] [ master DEVICE ] [
-      type TYPE ] [ to PREFIX ] [ FLAG-LIST ] [ label LABEL ] [up] [ vrf
-      NAME ] ]
+      nomaster ] [ type TYPE ] [ to PREFIX ] [ FLAG-LIST ] [ label LABEL ]
+      [up] [ vrf NAME ] ]
   ip address {showdump|restore}
 
 
@@ -62,11 +62,12 @@ POSITIONALS (9) ─────────────────────�
   CONFFLAG       [ home | nodad | mngtmpaddr | noprefixroute | autojoin ]
   LIFETIME       [ valid_lft LFT ] [ preferred_lft LFT ]
   LFT            forever | SECONDS
-  TYPE           values: vlan, veth, vcan, vxcan, dummy, ifb, macvlan,
-                 macvtap, bridge, bond, ipoib, ip6tnl, ipip, sit, vxlan,
-                 lowpan, gre, gretap, erspan, ip6gre, ip6gretap, ip6erspan,
-                 vti, nlmon, can, bond_slave, ipvlan, geneve, bridge_slave,
-                 hsr, macsec, netdevsim
+  TYPE           values: amt, bareudp, bond, bond_slave, bridge,
+                 bridge_slave, dsa, dummy, erspan, geneve, gre, gretap, gtp,
+                 ifb, ip6erspan, ip6gre, ip6gretap, ip6tnl, ipip, ipoib,
+                 ipvlan, ipvtap, macsec, macvlan, macvtap, netdevsim, nlmon,
+                 rmnet, sit, team, team_slave, vcan, veth, vlan, vrf, vti,
+                 vxcan, vxlan, wwan, xfrm, virt_wifi
 
 === ip address add ===
 USAGE ──────────────────────────────────────────────────────────────────────
@@ -142,8 +143,8 @@ POSITIONALS (5) ─────────────────────�
 === ip address show ===
 USAGE ──────────────────────────────────────────────────────────────────────
   ip address [ show [ dev IFNAME ] [ scope SCOPE-ID ] [ master DEVICE ] [
-      type TYPE ] [ to PREFIX ] [ FLAG-LIST ] [ label LABEL ] [up] [ vrf
-      NAME ] ]
+      nomaster ] [ type TYPE ] [ to PREFIX ] [ FLAG-LIST ] [ label LABEL ]
+      [up] [ vrf NAME ] ]
 
 
 POSITIONALS (8) ────────────────────────────────────────────────────────────

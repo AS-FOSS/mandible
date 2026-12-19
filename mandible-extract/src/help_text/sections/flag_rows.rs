@@ -382,6 +382,9 @@ pub(super) enum FlagsBlockRow<'a> {
     Continuation(&'a str, &'a str),
     /// A head wrapped onto two lines, already joined; see `wrapped_head`.
     Joined(String),
+    /// Several comma-ended heads written on consecutive lines, joined into
+    /// one spec with no description yet; see `wrapped_head`.
+    Wrapped(String),
 }
 
 // --- S-095: the neighbor-gated `+`/`+<placeholder>` option row ---------
@@ -869,6 +872,16 @@ fn collect_flags_block_rows<'a>(
             && plus_minus_alternation_word(first_word(trimmed).trim_end_matches(',')).is_some()
             && min_entry_indent.is_none_or(|min| indent <= min + ENTRY_INDENT_TOLERANCE);
 
+        if let Some((text, next)) = is_entry_start
+            .then(|| super::wrapped_head::comma_wrapped_head(lines, i))
+            .flatten()
+        {
+            rows.push(FlagsBlockRow::Wrapped(text));
+            min_entry_indent = Some(min_entry_indent.map_or(indent, |m| m.min(indent)));
+            current_entry_line = Some(lines[next - 1]);
+            i = next;
+            continue;
+        }
         if is_entry_start && super::wrapped_head::join_head_lines(&mut rows, lines, i) {
             current_entry_line = Some(line);
             i += 1;
@@ -1168,6 +1181,7 @@ pub(super) fn scan_flags_block(
                 }
             }
             FlagsBlockRow::Joined(text) => entries.push(joined_head_entry(&text)),
+            FlagsBlockRow::Wrapped(text) => entries.push((text, String::new(), Vec::new())),
             FlagsBlockRow::Continuation(text, _) => {
                 if choice_list_rows[row_idx] {
                     // S-168: a colon-introduced choice list — the

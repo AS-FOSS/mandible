@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- [S-283] strace's doubled-letter options (`-tt`, `-ttt`, `-DD`, `-DDD`, `-qq`, `-qqq`, `-xx`, `-yy`, `-ff`) are their own spellings with the long option's value, instead of a single letter with an invented value. Maven's `-ff` is read the same way.
+- [S-282] strace's `-e inject` and `-e trace` are one option each, with both spellings, the whole value and the text, instead of two rows.
+- [S-261] pygettext3's `-X` and `--no-docstrings` are one option.
+- [S-031] readelf's `-T --silent-truncation` keeps its whole description and no invented value.
 - [S-284] A command listed with its aliases (`new, n`, `rollback, down`, `help, h`) is one command with its aliases, instead of a dropped row. dbmate shows all 11 commands (#232).
 - [S-285] A paragraph at the left margin after a blank line is no longer read as the values of the option above it. It joins the page description. kernel-install's `--image-policy` lost the value `installkernel`.
 - [S-286] A value list ending in a word with a free tail, `machine-id|os-id|auto|literal:…`, is read as values, kept as printed. kernel-install's `--entry-token` lists its five values.

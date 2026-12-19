@@ -1,0 +1,679 @@
+name: strace
+usage:
+- 'Usage: strace [-ACdffhiqqrtttTvVwxxyyzZ] [-I N] [-b execve] [-e EXPR]... [-a COLUMN] [-o FILE] [-s STRSIZE] [-X FORMAT] [-O OVERHEAD] [-S SORTBY] [-P PATH]... [-p PID]... [-U COLUMNS] [--seccomp-bpf] { -p PID | [-DDD] [-E VAR=VAL]... [-u USERNAME] PROG [ARGS] }'
+- '   or: strace -c[dfwzZ] [-I N] [-b execve] [-e EXPR]... [-O OVERHEAD] [-S SORTBY] [-P PATH]... [-p PID]... [-U COLUMNS] [--seccomp-bpf] { -p PID | [-DDD] [-E VAR=VAL]... [-u USERNAME] PROG [ARGS] }'
+positionals:
+- name: PROG
+  required: true
+  provenance:
+    sources:
+    - help-text
+- name: ARGS
+  provenance:
+    sources:
+    - help-text
+flags:
+- spellings:
+  - -e
+  value_name: EXPR
+  value_kind: Required
+  group: 'General:'
+  description: 'a qualifying expression: OPTION=[!]all or OPTION=[!]VAL1[,VAL2]... options: trace, abbrev, verbose, raw, signal, read, write, fault, inject, status, quiet, kvm, decode-fds'
+  provenance:
+    sources:
+    - help-text
+- spellings:
+  - -E
+  - --env
+  value_name: VAR=VAL
+  value_kind: Required
+  group: 'Startup:'
+  description: put VAR=VAL in the environment for command
+  provenance:
+    sources:
+    - help-text
+- spellings:
+  - -E
+  - --env
+  value_name: VAR
+  value_kind: Required
+  group: 'Startup:'
+  description: remove VAR from the environment for command
+  provenance:
+    sources:
+    - help-text
+- spellings:
+  - -p
+  - --attach
+  value_name: PID
+  value_kind: Required
+  group: 'Startup:'
+  description: trace process with process id PID, may be repeated
+  provenance:
+    sources:
+    - help-text
+- spellings:
+  - -u
+  - --user
+  value_name: USERNAME
+  value_kind: Required
+  group: 'Startup:'
+  description: run command as USERNAME handling setuid and/or setgid
+  provenance:
+    sources:
+    - help-text
+- spellings:
+  - --argv0
+  value_name: NAME
+  value_kind: Required
+  optional_join: equals
+  group: 'Startup:'
+  description: set PROG argv[0] to NAME
+  provenance:
+    sources:
+    - help-text
+- spellings:
+  - -b
+  - --detach-on
+  value_name: execve
+  value_kind: Required
+  group: 'Tracing:'
+  description: detach on execve syscall
+  provenance:
+    sources:
+    - help-text
+- spellings:
+  - -D
+  - --daemonize
+  value_name: grandchild
+  value_kind: Optional
+  optional_join: equals
+  group: 'Tracing:'
+  description: run tracer process as a grandchild, not as a parent
+  provenance:
+    sources:
+    - help-text
+- spellings:
+  - -DD
+  - --daemonize
+  value_name: pgroup
+  value_kind: Required
+  optional_join: equals
+  group: 'Tracing:'
+  description: run tracer process in a separate process group
+  provenance:
+    sources:
+    - help-text
+- spellings:
+  - -DDD
+  - --daemonize
+  value_name: session
+  value_kind: Required
+  optional_join: equals
+  group: 'Tracing:'
+  description: run tracer process in a separate session
+  provenance:
+    sources:
+    - help-text
+- spellings:
+  - -f
+  - --follow-forks
+  group: 'Tracing:'
+  description: follow forks
+  provenance:
+    sources:
+    - help-text
+- spellings:
+  - -ff
+  - --follow-forks
+  - --output-separately
+  group: 'Tracing:'
+  description: follow forks with output into separate files
+  provenance:
+    sources:
+    - help-text
+- spellings:
+  - -I
+  - --interruptible
+  value_name: INTERRUPTIBLE
+  value_kind: Required
+  group: 'Tracing:'
+  description: '1, anywhere: no signals are blocked 2, waiting: fatal signals are blocked while decoding syscall (default) 3, never: fatal signals are always blocked (default if ''-o FILE PROG'') 4, never_tstp: fatal signals and SIGTSTP (^Z) are always blocked (useful to make ''strace -o FILE PROG'' not stop on ^Z)'
+  provenance:
+    sources:
+    - help-text
+- spellings:
+  - --kill-on-exit
+  group: 'Tracing:'
+  description: kill all tracees if strace is killed
+  provenance:
+    sources:
+    - help-text
+- spellings:
+  - -e
+  - --trace
+  value_name: trace=[!][?]{{SYSCALL|GROUP|all|/REGEX}[@64|@32|@x32]|none}
+  value_kind: Required
+  group: 'Filtering:'
+  description: 'trace only specified syscalls. groups: %clock, %creds, %desc, %file, %fstat, %fstatfs %ipc, %lstat, %memory, %net, %process, %pure, %signal, %stat, %%stat, %statfs, %%statfs'
+  provenance:
+    sources:
+    - help-text
+- spellings:
+  - -e
+  - --signal
+  value_name: signal=SET
+  value_kind: Required
+  group: 'Filtering:'
+  description: trace only the specified set of signals print only the signals from SET
+  provenance:
+    sources:
+    - help-text
+- spellings:
+  - -e
+  - --status
+  value_name: status=SET
+  value_kind: Required
+  group: 'Filtering:'
+  description: 'print only system calls with the return statuses in SET statuses: successful, failed, unfinished, unavailable, detached'
+  provenance:
+    sources:
+    - help-text
+- spellings:
+  - -e
+  - --trace-fds
+  value_name: trace-fds=SET
+  value_kind: Required
+  group: 'Filtering:'
+  description: trace operations on file descriptors from SET
+  provenance:
+    sources:
+    - help-text
+- spellings:
+  - -P
+  - --trace-path
+  value_name: PATH
+  value_kind: Required
+  group: 'Filtering:'
+  description: trace accesses to PATH
+  provenance:
+    sources:
+    - help-text
+- spellings:
+  - -z
+  - --successful-only
+  group: 'Filtering:'
+  description: print only syscalls that returned without an error code
+  provenance:
+    sources:
+    - help-text
+- spellings:
+  - -Z
+  - --failed-only
+  group: 'Filtering:'
+  description: print only syscalls that returned with an error code
+  provenance:
+    sources:
+    - help-text
+- spellings:
+  - -a
+  - --columns
+  value_name: COLUMN
+  value_kind: Required
+  group: 'Output format:'
+  description: alignment COLUMN for printing syscall results (default 40)
+  provenance:
+    sources:
+    - help-text
+- spellings:
+  - -e
+  - --abbrev
+  value_name: abbrev=SET
+  value_kind: Required
+  group: 'Output format:'
+  description: abbreviate output for the syscalls in SET
+  provenance:
+    sources:
+    - help-text
+- spellings:
+  - -e
+  - --verbose
+  value_name: verbose=SET
+  value_kind: Required
+  group: 'Output format:'
+  description: dereference structures for the syscall in SET
+  provenance:
+    sources:
+    - help-text
+- spellings:
+  - -e
+  - --raw
+  value_name: raw=SET
+  value_kind: Required
+  group: 'Output format:'
+  description: print undecoded arguments for the syscalls in SET
+  provenance:
+    sources:
+    - help-text
+- spellings:
+  - -e
+  - --read
+  value_name: read=SET
+  value_kind: Required
+  group: 'Output format:'
+  description: dump the data read from the file descriptors in SET
+  provenance:
+    sources:
+    - help-text
+- spellings:
+  - -e
+  - --write
+  value_name: write=SET
+  value_kind: Required
+  group: 'Output format:'
+  description: dump the data written to the file descriptors in SET
+  provenance:
+    sources:
+    - help-text
+- spellings:
+  - -e
+  - --quiet
+  value_name: quiet=SET
+  value_kind: Required
+  group: 'Output format:'
+  description: 'suppress various informational messages messages: attach, exit, path-resolution, personality, thread-execve'
+  provenance:
+    sources:
+    - help-text
+- spellings:
+  - -e
+  - --kvm
+  value_name: kvm=vcpu
+  value_kind: Required
+  group: 'Output format:'
+  description: print exit reason of kvm vcpu
+  provenance:
+    sources:
+    - help-text
+- spellings:
+  - -e
+  - --decode-fds
+  value_name: decode-fds=SET
+  value_kind: Required
+  group: 'Output format:'
+  description: 'what kinds of file descriptor information details to decode details: dev (device major/minor for block/char device files) path (file path), pidfd (associated PID for pidfds), socket (protocol-specific information for socket descriptors), signalfd (signal masks for signalfds)'
+  provenance:
+    sources:
+    - help-text
+- spellings:
+  - -i
+  - --instruction-pointer
+  group: 'Output format:'
+  description: print instruction pointer at time of syscall
+  provenance:
+    sources:
+    - help-text
+- spellings:
+  - -n
+  - --syscall-number
+  group: 'Output format:'
+  description: print syscall number
+  provenance:
+    sources:
+    - help-text
+- spellings:
+  - -o
+  - --output
+  value_name: FILE
+  value_kind: Required
+  group: 'Output format:'
+  description: send trace output to FILE instead of stderr
+  provenance:
+    sources:
+    - help-text
+- spellings:
+  - -A
+  - --output-append-mode
+  group: 'Output format:'
+  description: open the file provided in the -o option in append mode
+  provenance:
+    sources:
+    - help-text
+- spellings:
+  - --output-separately
+  group: 'Output format:'
+  description: output into separate files (by appending pid to file names)
+  provenance:
+    sources:
+    - help-text
+- spellings:
+  - -q
+  - --quiet
+  value_name: attach,personality
+  value_kind: Required
+  optional_join: equals
+  group: 'Output format:'
+  description: suppress messages about attaching, detaching, etc.
+  provenance:
+    sources:
+    - help-text
+- spellings:
+  - -qq
+  - --quiet
+  value_name: attach,personality,exit
+  value_kind: Required
+  optional_join: equals
+  group: 'Output format:'
+  description: suppress messages about process exit status as well.
+  provenance:
+    sources:
+    - help-text
+- spellings:
+  - -qqq
+  - --quiet
+  value_name: all
+  value_kind: Required
+  optional_join: equals
+  group: 'Output format:'
+  description: suppress all suppressible messages.
+  provenance:
+    sources:
+    - help-text
+- spellings:
+  - -r
+  - --relative-timestamps
+  value_name: PRECISION
+  value_kind: Optional
+  optional_join: equals
+  group: 'Output format:'
+  description: 'print relative timestamp precision: one of s, ms, us, ns; default is microseconds'
+  provenance:
+    sources:
+    - help-text
+- spellings:
+  - -s
+  - --string-limit
+  value_name: STRSIZE
+  value_kind: Required
+  group: 'Output format:'
+  description: limit length of print strings to STRSIZE chars (default 32)
+  provenance:
+    sources:
+    - help-text
+- spellings:
+  - --absolute-timestamps
+  value_name: '[[format:]FORMAT[,[precision:]PRECISION]]'
+  value_kind: Optional
+  optional_join: equals-then-bracket
+  group: 'Output format:'
+  description: 'set the format of absolute timestamps format: none, time, or unix; default is time precision: one of s, ms, us, ns; default is seconds'
+  provenance:
+    sources:
+    - help-text
+- spellings:
+  - -t
+  - --absolute-timestamps
+  value_name: time
+  value_kind: Optional
+  optional_join: equals
+  group: 'Output format:'
+  description: print absolute timestamp
+  provenance:
+    sources:
+    - help-text
+- spellings:
+  - -tt
+  - --absolute-timestamps
+  value_name: '[time,]us'
+  value_kind: Required
+  optional_join: equals
+  group: 'Output format:'
+  description: print absolute timestamp with usecs
+  provenance:
+    sources:
+    - help-text
+- spellings:
+  - -ttt
+  - --absolute-timestamps
+  value_name: unix,us
+  value_kind: Required
+  optional_join: equals
+  group: 'Output format:'
+  description: print absolute UNIX time with usecs
+  provenance:
+    sources:
+    - help-text
+- spellings:
+  - -T
+  - --syscall-times
+  value_name: PRECISION
+  value_kind: Optional
+  optional_join: equals
+  group: 'Output format:'
+  description: 'print time spent in each syscall precision: one of s, ms, us, ns; default is microseconds'
+  provenance:
+    sources:
+    - help-text
+- spellings:
+  - -v
+  - --no-abbrev
+  group: 'Output format:'
+  description: 'verbose mode: print entities unabbreviated'
+  provenance:
+    sources:
+    - help-text
+- spellings:
+  - --strings-in-hex
+  value_name: non-ascii-chars
+  value_kind: Required
+  optional_join: equals
+  group: 'Output format:'
+  description: use hex instead of octal in escape sequences
+  provenance:
+    sources:
+    - help-text
+- spellings:
+  - -x
+  - --strings-in-hex
+  value_name: non-ascii
+  value_kind: Required
+  optional_join: equals
+  group: 'Output format:'
+  description: print non-ASCII strings in hex
+  provenance:
+    sources:
+    - help-text
+- spellings:
+  - -xx
+  - --strings-in-hex
+  value_name: all
+  value_kind: Optional
+  optional_join: equals
+  group: 'Output format:'
+  description: print all strings in hex
+  provenance:
+    sources:
+    - help-text
+- spellings:
+  - -X
+  - --const-print-style
+  value_name: FORMAT
+  value_kind: Required
+  group: 'Output format:'
+  description: 'set the FORMAT for printing of named constants and flags formats: raw, abbrev, verbose'
+  provenance:
+    sources:
+    - help-text
+- spellings:
+  - -y
+  - --decode-fds
+  value_name: path
+  value_kind: Optional
+  optional_join: equals
+  group: 'Output format:'
+  description: print paths associated with file descriptor arguments
+  provenance:
+    sources:
+    - help-text
+- spellings:
+  - -yy
+  - --decode-fds
+  value_name: all
+  value_kind: Required
+  optional_join: equals
+  group: 'Output format:'
+  description: print all available information associated with file descriptors in addition to paths
+  provenance:
+    sources:
+    - help-text
+- spellings:
+  - --decode-pids
+  value_name: pidns
+  value_kind: Required
+  optional_join: equals
+  group: 'Output format:'
+  description: print PIDs in strace's namespace, too
+  provenance:
+    sources:
+    - help-text
+- spellings:
+  - -Y
+  - --decode-pids
+  value_name: comm
+  value_kind: Required
+  optional_join: equals
+  group: 'Output format:'
+  description: print command names associated with PIDs
+  provenance:
+    sources:
+    - help-text
+- spellings:
+  - -c
+  - --summary-only
+  group: 'Statistics:'
+  description: count time, calls, and errors for each syscall and report summary
+  provenance:
+    sources:
+    - help-text
+- spellings:
+  - -C
+  - --summary
+  group: 'Statistics:'
+  description: like -c, but also print the regular output
+  provenance:
+    sources:
+    - help-text
+- spellings:
+  - -O
+  - --summary-syscall-overhead
+  value_name: OVERHEAD[UNIT]
+  value_kind: Required
+  group: 'Statistics:'
+  description: 'set overhead for tracing syscalls to OVERHEAD UNITs units: one of s, ms, us, ns; default is microseconds'
+  provenance:
+    sources:
+    - help-text
+- spellings:
+  - -S
+  - --summary-sort-by
+  value_name: SORTBY
+  value_kind: Required
+  group: 'Statistics:'
+  description: 'sort syscall counts by: time, min-time, max-time, avg-time, calls, errors, name, nothing (default time)'
+  provenance:
+    sources:
+    - help-text
+- spellings:
+  - -U
+  - --summary-columns
+  value_name: COLUMNS
+  value_kind: Required
+  group: 'Statistics:'
+  description: 'show specific columns in the summary report: comma-separated list of time-percent, total-time, min-time, max-time, avg-time, calls, errors, name (default time-percent,total-time,avg-time,calls,errors,name)'
+  provenance:
+    sources:
+    - help-text
+- spellings:
+  - -w
+  - --summary-wall-clock
+  group: 'Statistics:'
+  description: summarise syscall latency (default is system time)
+  provenance:
+    sources:
+    - help-text
+- spellings:
+  - --syscall-limit
+  value_name: LIMIT
+  value_kind: Required
+  optional_join: equals
+  group: 'Stop condition:'
+  description: Detach all tracees after tracing LIMIT syscalls
+  provenance:
+    sources:
+    - help-text
+- spellings:
+  - -e
+  - --inject
+  value_name: inject=SET[:error=ERRNO|:retval=VALUE][:signal=SIG][:syscall=SYSCALL][:delay_enter=DELAY][:delay_exit=DELAY][:poke_enter=@argN=DATAN,@argM=DATAM...][:poke_exit=@argN=DATAN,@argM=DATAM...][:when=WHEN]
+  value_kind: Required
+  group: 'Tampering:'
+  description: 'perform syscall tampering for the syscalls in SET delay: microseconds or NUMBER{s|ms|us|ns} when: FIRST[..LAST][+[STEP]]'
+  provenance:
+    sources:
+    - help-text
+- spellings:
+  - -e
+  - --fault
+  value_name: fault=SET[:error=ERRNO][:when=WHEN]
+  value_kind: Required
+  group: 'Tampering:'
+  description: synonym for -e inject with default ERRNO set to ENOSYS.
+  provenance:
+    sources:
+    - help-text
+- spellings:
+  - -d
+  - --debug
+  group: 'Miscellaneous:'
+  description: enable debug output to stderr
+  provenance:
+    sources:
+    - help-text
+- spellings:
+  - -h
+  - --help
+  group: 'Miscellaneous:'
+  description: print help message
+  provenance:
+    sources:
+    - help-text
+- spellings:
+  - --seccomp-bpf
+  group: 'Miscellaneous:'
+  description: enable seccomp-bpf filtering
+  provenance:
+    sources:
+    - help-text
+- spellings:
+  - --tips
+  value_name: '[[[id:]ID][,[format:]FORMAT]]'
+  value_kind: Optional
+  optional_join: equals
+  group: 'Miscellaneous:'
+  description: 'show strace tips, tricks, and tweaks on exit id: non-negative integer or random; default is random format: none, compact, full; default is compact'
+  provenance:
+    sources:
+    - help-text
+- spellings:
+  - -V
+  - --version
+  group: 'Miscellaneous:'
+  description: print version
+  provenance:
+    sources:
+    - help-text
+provenance:
+  sources:
+  - help-text
+  confidence: 0.5
+children_filled: true

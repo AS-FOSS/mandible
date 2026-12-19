@@ -580,7 +580,7 @@ entry's `tools` field and nothing else. It does not get a new entry.
 - looks like: |
       -l List all supported pastebins
       --md5 Control MD5 generation
-- tools: pastebinit, apt-ftparchive, lsof
+- tools: pastebinit, apt-ftparchive, lsof, readelf, llvm-objcopy-18
 - handling: find_sentence_start_gap recognizes a bare boolean flag followed directly by
   its description, so the description's own leading capitalized word, List,
   Print, Control, is read as prose rather than a fabricated required value.
@@ -589,6 +589,11 @@ entry's `tools` field and nothing else. It does not get a new entry.
   A lone row of a column-aligned block (lsof's `-T fqs TCP/TPI Fl,Q,St (s) info`)
   splits after its one lowercase value when a capital-led description follows
   (find_column_block_value_gap).
+  A capitalised word followed by a lowercase word, right after the
+  spellings, opens the description even when a later `]` would end the
+  spec first (readelf `-T --silent-truncation If a symbol name is
+  truncated, do not add [...] suffix`); a value followed by a bracket stays
+  a value (`-f File [args]`).
 - fleet: not measured
 
 ### S-032: whole usage block with no per-flag table at all
@@ -6026,8 +6031,8 @@ entry's `tools` field and nothing else. It does not get a new entry.
       --proto  -p [!] proto         : protocol
       --change-counters -C chain
                 [rulenum] pcnt bcnt : change counters
-- tools: java, dpkg-deb, nvim, less, ebtables, dpkg, dpkg-statoverride, as, git, lto-dump, rmiregistry, sginfo, wpa_cli, vim.basic, jpackage, javadoc
-- handling: Fixed, eight readings. (1) A required value that follows its last spelling with no space and opens with `<`, `#` or `:` is glued: `Entity::optional_join` is `Glued` and the page draws no space (`-Z<type>`, `-z#`, `+<cmd>`); the spelling it follows is drawn last (`-c, +<cmd>`). `<name>=<value>` is one value. `--buffers=[N]` records `EqualsThenBracket` and draws as written. (2) A lower-case word of three or more letters with a `:` straight after it is the spelling, and the `:` and what follows are its glued value (`-splash:<imagepath>`, `-verbose:[class|gc]`); a word of two or more letters with `[:` after it is the spelling with an optional glued value (`-ea[:<class>]`). (3) A lower-case run followed by a spaced `<value>` is the whole spelling, since a flag takes one value (`-cp <path>`). (4) After two shorts, a lower-case word of three or more letters is the next alias (`-? -h -help`). (5) An `@` between name characters is part of a long name (`--disable-@files`). (6) Spelling-only lines at one indent stacked above one deeper description are one alias run, as are `@argument files` over its description, read as the argfile row. (7) A prose line ending in a comma with a dash-led line at its indent after it is description, not a group label. (8) A `[!]` after the spellings is the `!` negation of S-254; the value words of a head wrapped onto two lines stay with the value when a ` : ` follows them, and a dash-and-angle placeholder row (`-<flag>`) under a commands heading is a key, not a flag. Those value words are never a sentence start: a continuation that opens with a capitalised word (`A : separated list`) is the description, and the ` : ` stays in it. A value of up to three extra words needs a description after it; a row with none keeps one extra word, since the words may be the description (`-h print this message`). A `:<name2>` or `:...` run glued to a `<value>` stays in it (`-noqualifier <name1>:<name2>:...`). Fixtures: `corpus/java/audit-seed`, `corpus/dpkg-deb/audit-seed`, `corpus/ebtables/1.8.10`, `corpus/nvim/0.9.5`, `corpus/less/590`, `corpus/jcmd/audit-seed`, `corpus/xfs_estimate/audit-seed`, `corpus/lvmdump/audit-seed`, `corpus/pslog/audit-seed`, `corpus/jpackage/audit-seed`, `corpus/javadoc/audit-seed`.
+- tools: java, dpkg-deb, nvim, less, ebtables, dpkg, dpkg-statoverride, as, git, lto-dump, rmiregistry, sginfo, wpa_cli, vim.basic, jpackage, javadoc, pygettext3
+- handling: Fixed, eight readings. (1) A required value that follows its last spelling with no space and opens with `<`, `#` or `:` is glued: `Entity::optional_join` is `Glued` and the page draws no space (`-Z<type>`, `-z#`, `+<cmd>`); the spelling it follows is drawn last (`-c, +<cmd>`). `<name>=<value>` is one value. `--buffers=[N]` records `EqualsThenBracket` and draws as written. (2) A lower-case word of three or more letters with a `:` straight after it is the spelling, and the `:` and what follows are its glued value (`-splash:<imagepath>`, `-verbose:[class|gc]`); a word of two or more letters with `[:` after it is the spelling with an optional glued value (`-ea[:<class>]`). (3) A lower-case run followed by a spaced `<value>` is the whole spelling, since a flag takes one value (`-cp <path>`). (4) After two shorts, a lower-case word of three or more letters is the next alias (`-? -h -help`). (5) An `@` between name characters is part of a long name (`--disable-@files`). (6) Spelling-only lines at one indent stacked above one deeper description are one alias run, as are `@argument files` over its description, read as the argfile row, and a lone short over one `--long` with the description straight below (`-X filename` over `--no-docstrings=filename`), whether or not the letter occurs in the long name. (7) A prose line ending in a comma with a dash-led line at its indent after it is description, not a group label. (8) A `[!]` after the spellings is the `!` negation of S-254; the value words of a head wrapped onto two lines stay with the value when a ` : ` follows them, and a dash-and-angle placeholder row (`-<flag>`) under a commands heading is a key, not a flag. Those value words are never a sentence start: a continuation that opens with a capitalised word (`A : separated list`) is the description, and the ` : ` stays in it. A value of up to three extra words needs a description after it; a row with none keeps one extra word, since the words may be the description (`-h print this message`). A `:<name2>` or `:...` run glued to a `<value>` stays in it (`-noqualifier <name1>:<name2>:...`). Fixtures: `corpus/java/audit-seed`, `corpus/dpkg-deb/audit-seed`, `corpus/ebtables/1.8.10`, `corpus/nvim/0.9.5`, `corpus/less/590`, `corpus/jcmd/audit-seed`, `corpus/xfs_estimate/audit-seed`, `corpus/lvmdump/audit-seed`, `corpus/pslog/audit-seed`, `corpus/jpackage/audit-seed`, `corpus/javadoc/audit-seed`.
 - fleet: full-`PATH` sweep of 2271 tools, 2026-11-05, against the build before the change: no status change and no subcommand or positional change; 39 tools changed. Flag counts fell on 8 tools, each an alias fold or a removed key row: pygettext3 and pygettext3.12 (15 each, `-a` over `--extract-all` read as one flag), java (4), containerd-shim-runc-v2 (`-v`, `-version`), llvm-readtapi-18 (`-a` was cut from `-arch`), and less, pager and zstdless (`-<flag>`, the in-pager key). The other tools moved only in value names and joins, among them dpkg, git (`-c <name>=<value>`), clang (`-idirafter <dir>` and 12 more), gcc-family and javadoc rows, jmap and javac (`-clstats`, `-implicit` whole instead of `-c`, `-i`), and ebtables (the `[!]` rows). Re-swept 2026-11-05 with the value join recorded on both sides: the same 39 flag losses and no others; 87 tools moved in value name or join, each entity checked against its raw help (glued `-I<dir>`, `--x=[N]`, spaced `-idirafter <dir>` newly carrying its value); multi-word values appear only on ebtables and javadoc `-sourcetab <tab length>`; a description opening `A :` is kept whole.
 
 ### S-262: a flag row whose description follows its spelling after one space
@@ -6253,6 +6258,30 @@ entry's `tools` field and nothing else. It does not get a new entry.
 - tools: elfedit, readelf, pngfix, sg_emc_trespass
 - handling: Fixed. A hanging-indent line under a usage line that does not start with the program name and is not a usage form is description when fewer than half its words are ALL-CAPS (`ELF` in a sentence); before, any ALL-CAPS word kept it in the usage form, where it invented a positional. Fixtures: `corpus/elfedit/2.42`, `corpus/readelf/2.42`, `corpus/pngfix/1.6.43`.
 - fleet: full-`PATH` sweep of 2310 tools, 2026-11-10: elfedit and readelf lose the invented `ELF` operand and gain their description; pngfix, sg_emc_trespass and sg_sanitize gain theirs. No flag lost.
+
+### S-282: a head whose spelling ends in a comma and goes on at the next line
+
+- id: S-282
+- looks like: |
+      -e inject=SET[:error=ERRNO|:retval=VALUE][:signal=SIG][:syscall=SYSCALL]
+                [:delay_enter=DELAY][:when=WHEN],
+      --inject=SET[:error=ERRNO|:retval=VALUE][:signal=SIG][:syscall=SYSCALL]
+                [:delay_enter=DELAY][:when=WHEN],
+                       perform syscall tampering for the syscalls in SET
+- tools: strace
+- handling: Fixed. A dash-led line with no column gap, plus the deeper lines under it that open with `[`, is one head. When that head ends in a comma and a dash-led line without a column gap follows, the next head is read as the next spelling of the same option. The bracket lines are glued to the value with no space, and the comma that ends the last head is dropped. The option is one row with both spellings, the whole value and the text below. Fixture: `corpus/strace/6.8`.
+- fleet: full-`PATH` sweep of 2311 tools, 2026-12-19, against the build before the change: only strace moved, from 70 to 68 flag rows (`-e inject` and `-e trace` each one row, with the whole value and the text). No flag lost.
+
+### S-283: a doubled letter and a long spelling after a comma
+
+- id: S-283
+- looks like: |
+      -tt, --absolute-timestamps=[time,]us
+      -DD, --daemonize=pgroup
+      -ff, --follow-forks --output-separately
+- tools: strace, mvn
+- handling: Fixed. One letter written two or three times, then a comma and a `--long`, is a spelling of its own (`-tt`), never the single letter with an invented value. The long option keeps its value, and the row may name two longs side by side after it. The value is not read as glued to the comma. Related: S-034, S-035. Fixture: `corpus/strace/6.8`.
+- fleet: full-`PATH` sweep of 2311 tools, 2026-12-19, against the build before the change: strace gained `-DD`, `-DDD`, `-ff` with `--output-separately`, `-qq`, `-qqq`, `-tt`, `-ttt`, `-xx` and `-yy`, each with the long option's value; mvn `-ff, --fail-fast` lost an invented `-f` spelling and value. No flag lost.
 
 ### S-284: a command row names the command and its aliases
 
