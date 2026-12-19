@@ -403,6 +403,23 @@ subcommands:
   - '        ip mptcp limits set [ subflows NR ] [ add_addr_accepted NR ]'
   - '        ip mptcp limits show'
   - '        ip mptcp monitor'
+  positionals:
+  - name: FLAG-LIST
+    description: '[ FLAG-LIST ] FLAG'
+    provenance:
+      sources:
+      - help-text
+  - name: FLAG
+    description: '[ signal | subflow | backup | fullmesh ]'
+    provenance:
+      sources:
+      - help-text
+  - name: CHANGE-OPT
+    required: true
+    description: '[ backup | nobackup | fullmesh | nofullmesh ]'
+    provenance:
+      sources:
+      - help-text
   provenance:
     sources:
     - help-text

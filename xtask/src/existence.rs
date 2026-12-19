@@ -922,6 +922,7 @@ mod tests {
             dashes: Dashes::Single,
             negation: None,
             abbrev: Some(1),
+            keyword: None,
         }];
         let raw = "OPTIONS := { -V[ersion] | -s[tatistics] | -d[etails] | -r[esolve] |\n";
         let candidates = long_candidates(&flag, "resolve");

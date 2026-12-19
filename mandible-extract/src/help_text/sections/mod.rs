@@ -39,6 +39,8 @@ mod builtin_usage;
 mod bullet_values;
 mod bullets;
 mod caps_single_dash;
+mod choice_list_rows;
+mod command_aliases;
 mod command_list_rows;
 mod command_row_column;
 mod description_choices;
@@ -57,6 +59,7 @@ mod later_usage_form;
 mod layout;
 mod lead_synopsis;
 pub(crate) mod leading_operands;
+mod left_edge_footer;
 pub(crate) mod legend_rows;
 mod multiword;
 mod multiword_value_row;
@@ -104,6 +107,7 @@ mod usage_word_flags;
 mod valid_values_line;
 mod value_form_row;
 mod value_legend;
+mod value_list_rows;
 mod value_tail_row;
 mod word_grid;
 mod wrapped_flag_line;
@@ -1363,7 +1367,14 @@ fn emit_command_table(inp: &BodyInput, h: &Heading, mut i: usize, st: &mut BodyS
             return i;
         }
         set_pending_bare_label(st, sole_label, lines, i);
-        let (seen, clean) = emit_choices(heading, entries, st.result);
+        let (seen, clean) = left_edge_footer::emit_choices_or_footer(
+            heading,
+            (heading_indent, h.heading_idx),
+            lines,
+            &lines[block_start..end],
+            entries,
+            st.result,
+        );
         st.total_entries += seen;
         st.clean_entries += clean;
     }

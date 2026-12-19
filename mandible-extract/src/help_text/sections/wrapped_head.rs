@@ -146,10 +146,27 @@ fn abbreviates(a: &str, b: &str) -> bool {
     !short.is_empty() && short.chars().all(|c| rest.any(|l| l == c))
 }
 
+/// True when `prev` is a lone single-letter short (`-X filename`) and
+/// `line` is a `--long` spelling, with the description on the very next
+/// line: the pair is one option whether or not the letter is in the name.
+fn lone_short_over_long(prev: &str, line: &str, lines: &[&str], at: usize) -> bool {
+    let first = prev.split_whitespace().next().unwrap_or("");
+    let mut chars = first.chars();
+    let lone_short = chars.next() == Some('-')
+        && chars.next().is_some_and(|c| c.is_ascii_alphanumeric())
+        && chars.next().is_none();
+    let next_is_text = lines.get(at + 1).is_some_and(|text| {
+        leading_whitespace(text) > leading_whitespace(line) && !looks_like_flag_start(text.trim())
+    });
+    lone_short && line.trim_start().starts_with("--") && next_is_text
+}
+
 /// Joins `lines[at]` into the entry row just pushed when both are
 /// spelling-only lines at one indent stacked above one shared description
 /// (`-cp <path>` / `-classpath <path>` / `--class-path <path>` over its
-/// text): the lines are one alias run. See docs/shapes.md S-261.
+/// text): the lines are one alias run. A lone short over one long joins
+/// too (`-X filename` / `--no-docstrings=filename`). See docs/shapes.md
+/// S-261 and corpus/pygettext3/3.12.
 pub(super) fn stack_into_previous<'a>(
     rows: &mut Vec<FlagsBlockRow<'a>>,
     lines: &[&str],
@@ -164,7 +181,8 @@ pub(super) fn stack_into_previous<'a>(
     let same_indent = leading_whitespace(line) == leading_whitespace(&prev);
     if !spelling_only(&prev)
         || !same_indent
-        || !abbreviates(&first_name(&prev), &first_name(line))
+        || !(abbreviates(&first_name(&prev), &first_name(line))
+            || lone_short_over_long(&prev, line, lines, at))
         || !stack_has_description(lines, at)
     {
         return false;
@@ -226,6 +244,53 @@ pub(super) fn extend_open_head(last: &mut super::FlagRowEntry, text: &str) -> bo
     last.0.push_str(values);
     last.1.push_str(desc);
     true
+}
+
+/// One head from `lines[at]`: the line, then any deeper lines that open
+/// with `[` and carry no column gap, glued on as the wrapped tail of its
+/// value. The head text and the index of the first line past it.
+fn read_wrapped_head(lines: &[&str], at: usize) -> Option<(String, usize)> {
+    let first = lines[at];
+    if !looks_like_flag_start(first.trim_start())
+        || find_multi_space_gap(first.trim_start()).is_some()
+    {
+        return None;
+    }
+    let mut text = first.trim().to_string();
+    let mut next = at + 1;
+    while let Some(line) = lines.get(next) {
+        let tail = line.trim_start();
+        let glued = leading_whitespace(line) > leading_whitespace(first)
+            && tail.starts_with('[')
+            && find_multi_space_gap(tail).is_none();
+        if !glued {
+            break;
+        }
+        text.push_str(tail.trim_end());
+        next += 1;
+    }
+    Some((text, next))
+}
+
+/// An option written as several heads, each spelling ending in a comma and
+/// going on at the next line (`-e inject=SET[...],` over
+/// `--inject=SET[...],` over the text): the joined head and the index past
+/// it. The comma that ends the last head is dropped. docs/shapes.md S-282
+/// and corpus/strace/6.8.
+pub(super) fn comma_wrapped_head(lines: &[&str], at: usize) -> Option<(String, usize)> {
+    let (mut text, mut next) = read_wrapped_head(lines, at)?;
+    let mut heads = 1;
+    while text.ends_with(',') && next < lines.len() {
+        let Some((head, end)) = read_wrapped_head(lines, next) else {
+            break;
+        };
+        text.push(' ');
+        text.push_str(&head);
+        next = end;
+        heads += 1;
+    }
+    let text = text.trim_end_matches(',').to_string();
+    (heads > 1).then_some((text, next))
 }
 
 /// Joins `lines[at]` into the entry row before it as a wrapped head or as

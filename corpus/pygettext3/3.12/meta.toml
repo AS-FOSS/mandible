@@ -1,0 +1,17 @@
+[bless]
+provenance = "agent"
+
+[tool]
+name = "pygettext3"
+version = "3.12"
+platform = "ubuntu-24.04 (aarch64)"
+captured_with = "mandible 0.9.2 --report"
+
+[[capture]]
+argv = ["pygettext3", "--help"]
+stdout = "help.txt"
+exit_code = 0
+
+[contract]
+expected_framework = "generic"
+must_draw = ["-X, --no-docstrings filename"]

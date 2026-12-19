@@ -232,6 +232,10 @@ pub fn entity_forms(entity: &Entity) -> Vec<String> {
 fn push_spelling(out: &mut Vec<String>, entity: &Entity, spelling: &Spelling, glued: Option<&str>) {
     for form in spelling_forms(spelling) {
         out.push(form.clone());
+        // `-e decode-fds=SET`: the keyword and its value, as the page draws it.
+        if let (Some(_), Some(value)) = (&spelling.keyword, &entity.value_name) {
+            out.push(format!("{form}={value}"));
+        }
         if let Some(value) = glued {
             out.push(format!("{form}{value}"));
         }
@@ -736,6 +740,22 @@ mod tests {
 
     fn found(root: &CommandNode, query: &str) -> bool {
         !name_index(root, query).is_empty()
+    }
+
+    #[test]
+    fn a_keyword_spelling_is_found_by_its_short_and_its_keyword() {
+        let mut root = CommandNode::new("strace", Provenance::single(Source::HelpText));
+        let mut e = Entity::flag_long("decode-fds", Provenance::single(Source::HelpText));
+        let mut short = Spelling::short('e');
+        short.keyword = Some("decode-fds".to_string());
+        e.spellings.insert(0, short);
+        e.value_name = Some("SET".to_string());
+        root.entities.push(e);
+        assert_eq!(entity_forms(&root.entities[0])[0], "-e decode-fds");
+        for query in ["-e", "decode-fds", "-e decode-fds=SET", "--decode-fds"] {
+            assert!(found(&root, query), "{query}");
+        }
+        assert_eq!(root.entities[0].short(), None);
     }
 
     #[test]

@@ -543,7 +543,15 @@ fn merge_entity_bucket(mut bucket: Vec<Entity>) -> Entity {
             },
             negation,
             abbrev: None,
+            keyword: None,
         });
+    }
+    // A short spelling that carries a keyword is a spelling of its own,
+    // kept beside the long one.
+    for spelling in bucket.iter().flat_map(|e| &e.spellings) {
+        if spelling.keyword.is_some() && !spellings.contains(spelling) {
+            spellings.insert(0, spelling.clone());
+        }
     }
     // A dashless spelling — a positional's name, a modifier letter, a
     // variable name — has no short/long halves to resolve independently,

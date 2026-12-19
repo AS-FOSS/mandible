@@ -61,14 +61,7 @@ fn entity_identity(path: &str, entity: &mandible_core::Entity) -> String {
     let spelling = entity
         .spellings
         .iter()
-        .map(|s| {
-            let dash = match s.dashes {
-                mandible_core::Dashes::None => "",
-                mandible_core::Dashes::Single => "-",
-                mandible_core::Dashes::Double => "--",
-            };
-            format!("{dash}{}", s.name)
-        })
+        .map(mandible_core::Spelling::typed)
         .collect::<Vec<_>>()
         .join(",");
     format!("{path}::{:?}::{spelling}", entity.kind)

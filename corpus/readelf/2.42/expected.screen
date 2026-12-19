@@ -88,5 +88,6 @@ Options are ──────────────────────�
                          '.sframe')
 -I, --histogram          Display histogram of bucket list lengths
 -W, --wide               Allow output width to exceed 80 characters
--T, --silent-truncation If suffix
+-T, --silent-truncation  If a symbol name is truncated, do not add [...]
+                         suffix
 @<file>                  Read options from <file>

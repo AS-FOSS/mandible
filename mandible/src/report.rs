@@ -202,6 +202,27 @@ fn scrape_version(raw: Option<&(Vec<mandible_core::Text>, String)>, tool: &str) 
         .iter()
         .take(BANNER_SCAN_LINES)
         .find_map(|line| version_from_banner_line(line.as_str(), tool))
+        .or_else(|| version_under_heading(lines))
+}
+
+/// The version printed alone on the line after a `VERSION:` heading
+/// (urfave/cli's template: `VERSION:` then `   2.38.2`). One token that
+/// starts with a digit; a sentence under the heading is never read.
+fn version_under_heading(lines: &[mandible_core::Text]) -> Option<String> {
+    let at = lines.iter().position(|l| {
+        l.as_str()
+            .trim()
+            .trim_end_matches(':')
+            .eq_ignore_ascii_case("version")
+            && l.as_str().trim_end().ends_with(':')
+    })?;
+    let next = lines.get(at + 1)?.as_str().trim();
+    let mut words = next.split_whitespace();
+    let version = words.next()?;
+    if words.next().is_some() || !version.starts_with(|c: char| c.is_ascii_digit()) {
+        return None;
+    }
+    Some(version.to_string())
 }
 
 /// `true`/`Some(version)` when `line` is exactly `"<name> <version>"`: two
@@ -241,6 +262,22 @@ mod tests {
             scrape_version(Some(&r), "zoxide"),
             Some("0.9.9".to_string())
         );
+    }
+
+    #[test]
+    fn scrapes_a_version_alone_under_a_version_heading() {
+        let r = raw(&[
+            "NAME:",
+            "   x - y",
+            "",
+            "VERSION:",
+            "   2.38.2",
+            "",
+            "COMMANDS:",
+        ]);
+        assert_eq!(scrape_version(Some(&r), "x"), Some("2.38.2".to_string()));
+        let r = raw(&["VERSION:", "   see the website for details"]);
+        assert_eq!(scrape_version(Some(&r), "x"), None);
     }
 
     #[test]

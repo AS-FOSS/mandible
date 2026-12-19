@@ -419,10 +419,8 @@ flags:
 - spellings:
   - -T
   - --silent-truncation
-  value_name: If
-  value_kind: Required
   group: 'Options are:'
-  description: suffix
+  description: If a symbol name is truncated, do not add [...] suffix
   provenance:
     sources:
     - help-text

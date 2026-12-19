@@ -1,0 +1,231 @@
+name: dbmate
+usage:
+- '   dbmate [global options] command [command options]'
+flags:
+- spellings:
+  - --url
+  - -u
+  value_name: value
+  value_kind: Required
+  group: 'GLOBAL OPTIONS:'
+  description: specify the database URL
+  provenance:
+    sources:
+    - help-text
+- spellings:
+  - --driver
+  value_name: value
+  value_kind: Required
+  group: 'GLOBAL OPTIONS:'
+  description: specify the driver to use (instead of deriving from the database URL scheme) [$DBMATE_DRIVER]
+  provenance:
+    sources:
+    - help-text
+- spellings:
+  - --env
+  - -e
+  value_name: value
+  value_kind: Required
+  group: 'GLOBAL OPTIONS:'
+  description: 'specify an environment variable containing the database URL (default: "DATABASE_URL")'
+  provenance:
+    sources:
+    - help-text
+- spellings:
+  - --env-file
+  value_name: value
+  value_kind: Required
+  group: 'GLOBAL OPTIONS:'
+  description: 'specify a file to load environment variables from (default: ".env")'
+  provenance:
+    sources:
+    - help-text
+- spellings:
+  - --migrations-dir
+  - -d
+  value_name: value
+  value_kind: Required
+  group: 'GLOBAL OPTIONS:'
+  description: 'specify the directory containing migration files (default: "./db/migrations") [$DBMATE_MIGRATIONS_DIR]'
+  provenance:
+    sources:
+    - help-text
+- spellings:
+  - --migrations-table
+  value_name: value
+  value_kind: Required
+  group: 'GLOBAL OPTIONS:'
+  description: 'specify the database table to record migrations in (default: "schema_migrations") [$DBMATE_MIGRATIONS_TABLE]'
+  provenance:
+    sources:
+    - help-text
+- spellings:
+  - --schema-file
+  - -s
+  value_name: value
+  value_kind: Required
+  group: 'GLOBAL OPTIONS:'
+  description: 'specify the schema file location (default: "./db/schema.sql") [$DBMATE_SCHEMA_FILE]'
+  provenance:
+    sources:
+    - help-text
+- spellings:
+  - --no-dump-schema
+  group: 'GLOBAL OPTIONS:'
+  description: 'don''t update the schema file on migrate/rollback (default: false) [$DBMATE_NO_DUMP_SCHEMA]'
+  provenance:
+    sources:
+    - help-text
+- spellings:
+  - --wait
+  group: 'GLOBAL OPTIONS:'
+  description: 'wait for the db to become available before executing the subsequent command (default: false) [$DBMATE_WAIT]'
+  provenance:
+    sources:
+    - help-text
+- spellings:
+  - --wait-timeout
+  value_name: value
+  value_kind: Required
+  group: 'GLOBAL OPTIONS:'
+  description: 'timeout for --wait flag (default: 1m0s) [$DBMATE_WAIT_TIMEOUT]'
+  provenance:
+    sources:
+    - help-text
+- spellings:
+  - --wait-interval
+  value_name: value
+  value_kind: Required
+  group: 'GLOBAL OPTIONS:'
+  description: 'time to wait between connection attempts for --wait flag (default: 1s) [$DBMATE_WAIT_INTERVAL]'
+  provenance:
+    sources:
+    - help-text
+- spellings:
+  - --migration-lock
+  group: 'GLOBAL OPTIONS:'
+  description: 'hold a database lock while migrating so that concurrent dbmate instances wait for each other (postgres only) (default: false) [$DBMATE_MIGRATION_LOCK]'
+  provenance:
+    sources:
+    - help-text
+- spellings:
+  - --migration-lock-timeout
+  value_name: value
+  value_kind: Required
+  group: 'GLOBAL OPTIONS:'
+  description: 'maximum time to wait for the migration lock, 0 to wait indefinitely (default: 5m0s) [$DBMATE_MIGRATION_LOCK_TIMEOUT]'
+  provenance:
+    sources:
+    - help-text
+- spellings:
+  - --migration-application-name
+  group: 'GLOBAL OPTIONS:'
+  description: 'record migration version in application_name during execution (postgres only) (default: false) [$DBMATE_MIGRATION_APPLICATION_NAME]'
+  provenance:
+    sources:
+    - help-text
+- spellings:
+  - --help
+  - -h
+  group: 'GLOBAL OPTIONS:'
+  description: show help
+  provenance:
+    sources:
+    - help-text
+- spellings:
+  - --version
+  - -v
+  group: 'GLOBAL OPTIONS:'
+  description: print the version
+  provenance:
+    sources:
+    - help-text
+provenance:
+  sources:
+  - help-text
+  confidence: 0.5
+children_filled: true
+subcommands:
+- name: new
+  aliases:
+  - n
+  summary: Generate a new migration file
+  group: 'COMMANDS:'
+  provenance:
+    sources:
+    - help-text
+  heading_attested: true
+- name: up
+  summary: Create database (if necessary) and migrate to the latest version
+  group: 'COMMANDS:'
+  provenance:
+    sources:
+    - help-text
+  heading_attested: true
+- name: create
+  summary: Create database
+  group: 'COMMANDS:'
+  provenance:
+    sources:
+    - help-text
+  heading_attested: true
+- name: drop
+  summary: Drop database (if it exists)
+  group: 'COMMANDS:'
+  provenance:
+    sources:
+    - help-text
+  heading_attested: true
+- name: migrate
+  summary: Migrate to the latest version
+  group: 'COMMANDS:'
+  provenance:
+    sources:
+    - help-text
+  heading_attested: true
+- name: rollback
+  aliases:
+  - down
+  summary: Rollback the most recent migration
+  group: 'COMMANDS:'
+  provenance:
+    sources:
+    - help-text
+  heading_attested: true
+- name: status
+  summary: List applied and pending migrations
+  group: 'COMMANDS:'
+  provenance:
+    sources:
+    - help-text
+  heading_attested: true
+- name: dump
+  summary: 'Write the database schema to disk. Supports passing extra arguments to the underlying dump tool for pg/mysql example: dbmate dump -- --extra-flag'
+  group: 'COMMANDS:'
+  provenance:
+    sources:
+    - help-text
+  heading_attested: true
+- name: load
+  summary: Load schema file to the database
+  group: 'COMMANDS:'
+  provenance:
+    sources:
+    - help-text
+  heading_attested: true
+- name: wait
+  summary: Wait for the database to become available
+  group: 'COMMANDS:'
+  provenance:
+    sources:
+    - help-text
+  heading_attested: true
+- name: help
+  aliases:
+  - h
+  summary: Shows a list of commands or help for one command
+  group: 'COMMANDS:'
+  provenance:
+    sources:
+    - help-text
+  heading_attested: true

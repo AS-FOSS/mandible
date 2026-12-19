@@ -191,7 +191,7 @@ pub(super) fn find_description_gap(line: &str) -> Option<usize> {
     // Only consulted when the rules above found nothing. See
     // docs/shapes.md S-059.
     if let Some(col) = find_placeholder_boundary_gap(line) {
-        return Some(col);
+        return Some(find_sentence_before(line, col).unwrap_or(col));
     }
     // Same "no aligned column anywhere" precondition, one shape further
     // out: no placeholder either, just a sentence. See
@@ -205,6 +205,18 @@ pub(super) fn find_description_gap(line: &str) -> Option<usize> {
         return Some(col);
     }
     find_pipe_alias_single_space_gap(line)
+}
+
+/// The gap before a sentence that opens before the bracket `bracket_gap`
+/// closes: a capitalised word and then a lowercase one, right after the
+/// spellings (`-T --silent-truncation If a symbol name is truncated, do
+/// not add [...] suffix`). The bracket is part of the description.
+/// docs/shapes.md S-031 and corpus/readelf/2.42.
+fn find_sentence_before(line: &str, bracket_gap: usize) -> Option<usize> {
+    let col = find_sentence_start_gap(line).filter(|&c| c < bracket_gap)?;
+    let mut words = line.get(col..)?.split_whitespace();
+    let (first, second) = (words.next()?, words.next()?);
+    (starts_a_sentence(first) && second.chars().all(|c| c.is_ascii_lowercase())).then_some(col)
 }
 
 /// The description gap of a row that writes its long spelling first and

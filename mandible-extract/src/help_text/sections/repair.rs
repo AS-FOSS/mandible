@@ -2219,6 +2219,7 @@ mod tests {
                             dashes,
                             negation: None,
                             abbrev: None,
+                            keyword: None,
                         }]
                 })
                 .unwrap_or_else(|| {

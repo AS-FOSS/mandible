@@ -476,8 +476,20 @@ pub struct Spelling {
     /// `abbrev: Some(1)`; `-rc[vbuf]` is `name: "rcvbuf"`, `abbrev:
     /// Some(2)`. `None` for every other spelling.
     pub abbrev: Option<usize>,
+    /// The word a tool writes after a short option to name one setting:
+    /// `-e decode-fds=SET, --decode-fds=SET` is `-e` with keyword
+    /// `decode-fds` and the long spelling, one value `SET`. `None` for
+    /// every other spelling; absent from a snapshot unless set.
+    pub keyword: Option<String>,
 }
 ```
+
+`keyword` makes the short spelling a different spelling from a bare `-e`.
+`render`, `typed` and `written` give `-e decode-fds`, the page draws it as
+`-e decode-fds=SET` on the row's `or` line beside `--decode-fds=SET`, search
+finds it by `-e` or `decode-fds`, and `short()` and `key()` never read it as
+the short `-e`. The row is read only when both spellings name the same value
+text. See `docs/shapes.md` S-290.
 
 `negation` is how the tool writes a flag's inverse, one field with two kinds.
 `NoPrefix` is the `no-` prefix, drawn `--[no-]name`: `--name` and `--no-name`

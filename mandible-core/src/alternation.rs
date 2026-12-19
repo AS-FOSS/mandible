@@ -19,6 +19,15 @@ fn is_alternative(word: &str) -> bool {
         && chars.all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || matches!(c, '-' | '_'))
 }
 
+/// The last alternative may also be a word that takes a free tail, written
+/// `word:…` or `word:...` (`literal:…`); it is a value exactly as printed.
+fn is_last_alternative(word: &str) -> bool {
+    let head = word
+        .strip_suffix(":…")
+        .or_else(|| word.strip_suffix(":..."));
+    is_alternative(head.unwrap_or(word))
+}
+
 /// The alternatives of a value spec made of two or more words joined by
 /// `|`, bare or wrapped once in `{}` or `[]`. `None` for anything else.
 pub fn alternation_members(spec: &str) -> Option<Vec<&str>> {
@@ -27,7 +36,9 @@ pub fn alternation_members(spec: &str) -> Option<Vec<&str>> {
         .find_map(|&(open, close)| spec.strip_prefix(open)?.strip_suffix(close))
         .unwrap_or(spec);
     let members: Vec<&str> = inner.split('|').collect();
-    (members.len() >= 2 && members.iter().all(|m| is_alternative(m))).then_some(members)
+    let (last, rest) = members.split_last()?;
+    (members.len() >= 2 && is_last_alternative(last) && rest.iter().all(|m| is_alternative(m)))
+        .then_some(members)
 }
 
 /// The alternatives of a positional's name. Only the braced form counts:
@@ -93,6 +104,8 @@ mod tests {
             "{auto|manual}",
             "[no|yes]",
             "[none|zlib-gnu|a_b]",
+            "machine-id|os-id|auto|literal:…",
+            "{a|literal:...}",
         ] {
             assert!(alternation_members(spec).is_some(), "{spec}");
         }
@@ -111,6 +124,9 @@ mod tests {
             "<fetch|push>",
             "x=[a|b]",
             "a|b,c",
+            "literal:…|auto",
+            "a|literal:x",
+            "a|:…",
         ] {
             assert!(alternation_members(spec).is_none(), "{spec}");
         }

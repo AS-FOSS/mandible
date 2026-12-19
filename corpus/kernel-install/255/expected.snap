@@ -1,5 +1,9 @@
 name: kernel-install
-description: Add and remove kernel and initrd images to and from /boot/
+description: |-
+  Add and remove kernel and initrd images to and from /boot/
+
+  This program may also be invoked as 'installkernel':
+    installkernel [OPTIONS...] VERSION VMLINUZ [MAP] [INSTALLATION-DIR]
 usage:
 - kernel-install [OPTIONS...] COMMAND ...
 - kernel-install [OPTIONS...] add [[[KERNEL-VERSION] KERNEL-IMAGE] [INITRD ...]]
@@ -60,9 +64,14 @@ flags:
     - help-text
 - spellings:
   - --entry-token
-  value_name: machine-id|os-id|os-image-id|auto|literal:…
   value_kind: Required
   optional_join: equals
+  choices:
+  - machine-id
+  - os-id
+  - os-image-id
+  - auto
+  - literal:…
   description: Entry token to use for this installation
   provenance:
     sources:
@@ -114,8 +123,6 @@ flags:
   value_name: POLICY
   value_kind: Required
   optional_join: equals
-  choices:
-  - installkernel
   description: Specify disk image dissection policy
   provenance:
     sources:

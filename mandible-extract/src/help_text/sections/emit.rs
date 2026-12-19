@@ -592,43 +592,6 @@ pub(super) fn emit_three_column_env_table(
     (seen, clean)
 }
 
-/// True when `rest` is nothing but argument placeholders: uppercase
-/// metavariables (`UNIT`, `PATTERN`), optionally bracketed (`[UNIT...]`),
-/// `...`-repeated, `|`-alternated (`PATTERN...|PID...`), or
-/// `NAME=VALUE`-shaped (`PROPERTY=VALUE...`) — one or more words, every one
-/// of them uppercase-led. An ordinary dropped description reads nothing
-/// like this: real prose carries at least one lowercase word and fails
-/// here immediately, so this never launders the single-space-description-
-/// column defect into a fabricated operand. See docs/shapes.md S-129.
-fn looks_like_operand_placeholder_run(rest: &str) -> bool {
-    let cleaned: String = rest
-        .chars()
-        .map(|c| {
-            if matches!(c, '[' | ']' | '.' | '|') {
-                ' '
-            } else {
-                c
-            }
-        })
-        .collect();
-    let mut any = false;
-    for word in cleaned.split_whitespace().flat_map(|w| w.split('=')) {
-        if word.is_empty() {
-            continue;
-        }
-        any = true;
-        let mut chars = word.chars();
-        match chars.next() {
-            Some(c) if c.is_ascii_uppercase() => {}
-            _ => return false,
-        }
-        if !chars.all(|c| c.is_ascii_uppercase() || c.is_ascii_digit() || c == '_') {
-            return false;
-        }
-    }
-    any
-}
-
 /// `trimmed`'s leading token as a command name, with everything after it
 /// kept as the node's own `usage` — `systemctl`'s `list-units
 /// [PATTERN...]`, `start UNIT...`, `set-property UNIT PROPERTY=VALUE...`.
@@ -646,7 +609,7 @@ pub(super) fn command_name_with_operand_placeholders(trimmed: &str) -> Option<(&
         return None;
     }
     let rest = rest.trim();
-    looks_like_operand_placeholder_run(rest).then_some((name, rest))
+    super::command_aliases::looks_like_operand_placeholder_run(rest).then_some((name, rest))
 }
 
 /// Emit a recognized bare-word block's entries as subcommand stubs (spec
@@ -675,8 +638,14 @@ pub(super) fn emit_subcommands(
         // [PATTERN...]`) names one command with operands, not a
         // multi-word fragment; the placeholder run itself never becomes a
         // second name. See docs/shapes.md S-129.
+        let mut aliases: Vec<&str> = Vec::new();
         let (name, operand_spec) = if is_command_name_shaped(whole) {
             (whole, None)
+        } else if let Some((name, rest, operands)) =
+            super::command_aliases::aliased_command_names(row_spelling, &desc_text)
+        {
+            aliases = rest;
+            (name, operands)
         } else if let Some((name, operand_spec)) =
             command_name_with_operand_placeholders(row_spelling)
         {
@@ -687,6 +656,7 @@ pub(super) fn emit_subcommands(
         };
         clean += 1;
         let mut node = CommandNode::new(name, Provenance::single(Source::HelpText));
+        node.aliases = aliases.into_iter().map(str::to_string).collect();
         node.summary = non_empty_text(&desc_text);
         node.group = heading_can_name_a_group(heading).then(|| heading.to_string());
         node.children_filled = false;
@@ -699,7 +669,7 @@ pub(super) fn emit_subcommands(
         // Only a row whose bracket-free name is the whole name (`r[ab][f][u]`)
         // carries a modifier suffix; a row with an operand placeholder run
         // (`list-units [PATTERN...]`, S-129) names operands, not modifiers.
-        if operand_spec.is_none() {
+        if operand_spec.is_none() && node.aliases.is_empty() {
             node.accepted_modifiers = accepted_modifiers_from_row(row_spelling);
             if row_spelling != name {
                 node.display_name = Some(row_spelling.to_string());

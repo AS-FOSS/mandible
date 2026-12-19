@@ -27,3 +27,9 @@ remove = ["KERNEL-VERSION"]
 [contract.must_not_contain_positionals_by_path]
 add-all = ["KERNEL-VERSION"]
 list = ["KERNEL-VERSION"]
+
+[contract.must_attach_choices]
+"--entry-token" = ["machine-id", "os-id", "os-image-id", "auto", "literal:…"]
+
+[contract.must_not_attach_choices]
+"--image-policy" = ["installkernel"]

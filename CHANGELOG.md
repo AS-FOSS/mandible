@@ -7,6 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+
+- [S-283] strace's doubled-letter options (`-tt`, `-ttt`, `-DD`, `-DDD`, `-qq`, `-qqq`, `-xx`, `-yy`, `-ff`) are their own spellings with the long option's value, instead of a single letter with an invented value. Maven's `-ff` is read the same way.
+- [S-282] strace's `-e inject` and `-e trace` are one option each, with both spellings, the whole value and the text, instead of two rows.
+- [S-261] pygettext3's `-X` and `--no-docstrings` are one option.
+- [S-031] readelf's `-T --silent-truncation` keeps its whole description and no invented value.
+- [S-284] A command listed with its aliases (`new, n`, `rollback, down`, `help, h`) is one command with its aliases, instead of a dropped row. dbmate shows all 11 commands (#232).
+- [S-285] A paragraph at the left margin after a blank line is no longer read as the values of the option above it. It joins the page description. kernel-install's `--image-policy` lost the value `installkernel`.
+- [S-286] A value list ending in a word with a free tail, `machine-id|os-id|auto|literal:…`, is read as values, kept as printed. kernel-install's `--entry-token` lists its five values.
+- [S-258] Operands defined with a hyphen (`SCOPE-ID := ...`, `FLAG-LIST := ...`) are kept. `ip address` shows five more operands.
+- [S-287] A plural label and its comma list under an option (`options:`, `statuses:`, `groups:`, `messages:`, `formats:`, `details:`) are the option's values, not description text. strace's `-e` and five more options list their values.
+- [S-288] Rows of a number, a word and a text under an option (`1, anywhere:  no signals are blocked`) are its values. strace's `-I` lists four.
+- [S-290] strace's `-e NAME=X, --NAME=X` rows (`-e decode-fds=SET, --decode-fds=SET` and thirteen more) are one option with one value. The page draws `--decode-fds=SET` with `or -e decode-fds=SET` under it, and search finds it by `-e` or by the keyword.
+- [S-289] An operand defined over several lines (`IFADDR := PREFIX | ADDR peer PREFIX` and the two lines under it) keeps its whole text. `ip address` shows the `broadcast`, `anycast`, `label`, `scope` and `metric` parts.
+- `mandible --report` reads a version printed alone under a `VERSION:` heading.
+
 ## [0.9.2] - 2026-12-19
 
 ### Changed

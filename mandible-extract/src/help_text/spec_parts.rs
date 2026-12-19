@@ -145,6 +145,7 @@ fn take_plain_flag(input: &str) -> Option<(Spelling, &str)> {
         dashes,
         negation: None,
         abbrev: None,
+        keyword: None,
     };
     Some((spelling, tail))
 }
@@ -184,6 +185,89 @@ pub(super) fn parse_range_head(head: &str) -> Option<FlagSpec> {
     })
 }
 
+/// One letter written two or three times, then a comma and a `--long`
+/// spelling (`-tt, --absolute-timestamps=[time,]us`), is a spelling of its
+/// own, never the single letter with an invented value. See docs/shapes.md
+/// S-283 and corpus/strace/6.8.
+pub(super) fn doubled_short(run: &str, after_run: &str) -> Option<Spelling> {
+    let long_follows = after_run
+        .strip_prefix(',')
+        .is_some_and(|rest| rest.trim_start().starts_with("--"));
+    (repeats_one_letter(run) && long_follows).then(|| Spelling::single_dash(run))
+}
+
+fn repeats_one_letter(run: &str) -> bool {
+    let first = run.chars().next().filter(char::is_ascii_alphabetic);
+    (2..=3).contains(&run.chars().count()) && first.is_some_and(|f| run.chars().all(|c| c == f))
+}
+
+/// A head `-e NAME=X, --NAME=X`: a short option whose value is a keyword
+/// and its setting, and the long spelling of the same setting. Returns the
+/// keyword and the head as `-e, --NAME=X`, which has one value, `X`. `X`
+/// must read the same on both spellings. See docs/shapes.md S-290 and
+/// corpus/strace/6.8.
+pub(super) fn keyword_pair(head: &str) -> Option<(String, String)> {
+    let rest = head.trim().strip_prefix('-')?;
+    let mut chars = rest.chars();
+    let letter = chars.next().filter(char::is_ascii_alphanumeric)?;
+    let after = chars.as_str().strip_prefix(' ')?.trim_start();
+    let (keyword, tail) = after.split_once('=')?;
+    let mut keyword_chars = keyword.chars();
+    let word = keyword_chars.next().is_some_and(|c| c.is_ascii_lowercase())
+        && keyword_chars.all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-');
+    let long = format!(", --{keyword}=");
+    let at = tail.find(&long).filter(|_| word)?;
+    let (short_value, long_value) = (&tail[..at], tail[at + long.len()..].trim());
+    let long_value = long_value.trim_end_matches(',').trim_end();
+    let same = short_value
+        .split_whitespace()
+        .eq(long_value.split_whitespace());
+    (same && !long_value.is_empty()).then(|| {
+        (
+            keyword.to_string(),
+            format!("-{letter}, --{keyword}={long_value}"),
+        )
+    })
+}
+
+/// The parse of a [`keyword_pair`] head by `parse`, with the keyword on the
+/// short spelling; `None` when the head is not that shape or reads as
+/// anything but one short and its long.
+pub(super) fn keyword_spec(head: &str, parse: fn(&str) -> FlagSpec) -> Option<FlagSpec> {
+    let (keyword, plain) = keyword_pair(head)?;
+    let mut spec = parse(&plain);
+    let [short, long] = spec.spellings.as_mut_slice() else {
+        return None;
+    };
+    (long.name == keyword).then(|| short.keyword = Some(keyword))?;
+    Some(spec)
+}
+
+/// True when `spelling` is a lowercase or mixed-case single-dash letter run
+/// of two or more letters whose tail starts with a comma: its value is
+/// glued to that comma (`-Wa,<options>`). A doubled letter is never one.
+/// S-116.
+pub(super) fn comma_glued_name(spelling: &Spelling, tail: &str) -> bool {
+    matches!(spelling.dashes, Dashes::Single)
+        && spelling.name.chars().count() > 1
+        && spelling.name.chars().all(|c| c.is_ascii_alphabetic())
+        && !spelling.name.chars().all(|c| c.is_ascii_uppercase())
+        && !is_doubled_short(spelling)
+        && tail.starts_with(',')
+}
+
+/// True for a spelling [`doubled_short`] read.
+pub(super) fn is_doubled_short(spelling: &Spelling) -> bool {
+    matches!(spelling.dashes, Dashes::Single) && repeats_one_letter(&spelling.name)
+}
+
+/// True when `spec` opens with a spelling [`doubled_short`] read: its row
+/// may name two longs side by side (`-ff, --follow-forks
+/// --output-separately`).
+pub(super) fn has_doubled_head(spec: &FlagSpec) -> bool {
+    spec.spellings.first().is_some_and(is_doubled_short)
+}
+
 impl FlagSpec {
     /// Take the value, joiner and further spellings of `tail`, the parse of
     /// the text that follows a sigil this spec already holds.
@@ -205,6 +289,29 @@ impl FlagSpec {
         flag.optional_join = self.optional_join;
         if let Some(range) = self.range.take() {
             let _ = flag.set_range(range);
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::keyword_pair;
+
+    #[test]
+    fn a_short_keyword_beside_its_long_spelling_is_one_value() {
+        let (word, head) = keyword_pair("-e kvm=vcpu, --kvm=vcpu").unwrap();
+        assert_eq!((word.as_str(), head.as_str()), ("kvm", "-e, --kvm=vcpu"));
+    }
+
+    #[test]
+    fn other_rows_are_left_alone() {
+        for head in [
+            "-p PID, --attach=PID",
+            "-E VAR=VAL, --env=VAR=VAL",
+            "-e kvm=vcpu, --kvm=other",
+            "-e kvm=vcpu",
+        ] {
+            assert!(keyword_pair(head).is_none(), "{head}");
         }
     }
 }

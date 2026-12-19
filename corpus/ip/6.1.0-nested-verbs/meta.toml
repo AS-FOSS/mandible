@@ -49,11 +49,12 @@ min_subcommands = 30
 ioam = ["ID", "DATA", "DATA32", "DATA64"]
 "ioam namespace" = ["ID", "DATA32", "DATA64"]
 "ioam schema" = ["ID", "DATA"]
-mptcp = ["ADDRESS", "NR", "FLAG-LIST", "CHANGE-OPT"]
+mptcp = ["ADDRESS", "NR"]
 "mptcp endpoint" = ["ADDRESS", "NR", "FLAG-LIST", "CHANGE-OPT"]
 "mptcp limits" = ["NR"]
 
 [contract.must_contain_positionals_by_path]
+mptcp = ["FLAG-LIST", "FLAG", "CHANGE-OPT"]
 "ioam namespace add" = ["ID", "DATA32", "DATA64"]
 "ioam schema add" = ["ID", "DATA"]
 "mptcp endpoint add" = ["ADDRESS", "NR", "FLAG-LIST"]

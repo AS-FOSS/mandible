@@ -1,0 +1,41 @@
+# `ip address help` defines placeholders with hyphenated names
+# (`SCOPE-ID`, `FLAG-LIST`, `CONFFLAG-LIST`) on `NAME := text` lines.
+
+[bless]
+provenance = "agent"
+
+[tool]
+name = "ip"
+version = "6.1.0-address"
+platform = "ubuntu-24.04"
+captured_with = "mandible 0.9.2, raw view"
+
+[[capture]]
+argv = ["ip", "--help"]
+stdout = "help.txt"
+stderr = "help.stderr.txt"
+exit_code = 255
+
+[[capture]]
+argv = ["ip", "address", "--help"]
+stdout = "address-flag.txt"
+stderr = "address-flag.stderr.txt"
+exit_code = 255
+
+[[capture]]
+argv = ["ip", "address", "help"]
+stdout = "address-help.txt"
+stderr = "address-help.stderr.txt"
+exit_code = 255
+
+[contract]
+expected_framework = "generic"
+
+[contract.must_contain_positionals_by_path]
+address = ["IFADDR", "SCOPE-ID", "FLAG-LIST", "FLAG", "CONFFLAG-LIST", "CONFFLAG", "LIFETIME", "LFT", "TYPE"]
+
+[contract.must_not_contain_positionals_by_path]
+address = ["ADDR", "PREFIX", "METRIC", "IFNAME"]
+
+[contract.must_describe_positional_by_path]
+address = { IFADDR = "PREFIX | ADDR peer PREFIX [ broadcast ADDR ] [ anycast ADDR ] [ label IFNAME ] [ scope SCOPE-ID ] [ metric METRIC ]", SCOPE-ID = "[ host | link | global | NUMBER ]", FLAG-LIST = "[ FLAG-LIST ] FLAG" }
