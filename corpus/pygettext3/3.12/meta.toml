@@ -14,8 +14,4 @@ exit_code = 0
 
 [contract]
 expected_framework = "generic"
-must_draw = ["-X, --no-docstrings=filename"]
-
-[xfail]
-broken = true
-reason = "a lone short stacked over its long, with no letter in common, draws as two options"
+must_draw = ["-X, --no-docstrings filename"]

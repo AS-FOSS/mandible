@@ -171,7 +171,8 @@ fn parse_unmarked_flag_spec(input: &str) -> FlagSpec {
             // run, a later bare-whitespace spelling is not a continuation
             // — it's the next thing on the line (dpkg-split's `-a|--auto
             // -o <complete> <part>`). See docs/shapes.md S-083.
-            if !explicit && saw_explicit_anywhere {
+            let doubled_head = spec.spellings.first().is_some_and(spec_parts::is_doubled_short);
+            if !explicit && saw_explicit_anywhere && !doubled_head {
                 break;
             }
 
@@ -246,6 +247,7 @@ fn parse_unmarked_flag_spec(input: &str) -> FlagSpec {
                     && spelling.name.chars().count() > 1
                     && spelling.name.chars().all(|c| c.is_ascii_alphabetic())
                     && !spelling.name.chars().all(|c| c.is_ascii_uppercase())
+                    && !spec_parts::is_doubled_short(&spelling)
                     && tail.starts_with(',')
                 {
                     spec.value_prefix = Some(',');
@@ -257,7 +259,7 @@ fn parse_unmarked_flag_spec(input: &str) -> FlagSpec {
                 continue;
             }
             if let Some((spelling, tail)) = try_long(rest) {
-                if last_was_long_like && is_long_like(&spelling) && !explicit {
+                if last_was_long_like && is_long_like(&spelling) && !explicit && !doubled_head {
                     break;
                 }
                 if already_collected(&spec, &spelling) {
@@ -831,6 +833,9 @@ fn try_short(input: &str) -> Option<(Spelling, &str)> {
     }
     let run = &s[..run_end];
     let after_run = &s[run_end..];
+    if let Some(spelling) = spec_parts::doubled_short(run, after_run) {
+        return Some((spelling, after_run));
+    }
     if let Some((content, rest)) = parse_abbrev_bracket(after_run) {
         let prefix_len = run.chars().count();
         if prefix_len <= MAX_ABBREV_PREFIX_LEN {

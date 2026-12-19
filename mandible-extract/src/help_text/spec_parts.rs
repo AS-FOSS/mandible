@@ -184,6 +184,28 @@ pub(super) fn parse_range_head(head: &str) -> Option<FlagSpec> {
     })
 }
 
+/// One letter written two or three times, then a comma and a `--long`
+/// spelling (`-tt, --absolute-timestamps=[time,]us`), is a spelling of its
+/// own, never the single letter with an invented value. Docs/shapes.md
+/// S-034 and corpus/strace/6.8.
+pub(super) fn doubled_short(run: &str, after_run: &str) -> Option<Spelling> {
+    let long_follows = after_run
+        .strip_prefix(',')
+        .is_some_and(|rest| rest.trim_start().starts_with("--"));
+    (repeats_one_letter(run) && long_follows).then(|| Spelling::single_dash(run))
+}
+
+fn repeats_one_letter(run: &str) -> bool {
+    let first = run.chars().next().filter(char::is_ascii_alphabetic);
+    (2..=3).contains(&run.chars().count()) && first.is_some_and(|f| run.chars().all(|c| c == f))
+}
+
+/// True for a spelling [`doubled_short`] read. Its row may name two longs
+/// side by side (`-ff, --follow-forks --output-separately`).
+pub(super) fn is_doubled_short(spelling: &Spelling) -> bool {
+    matches!(spelling.dashes, Dashes::Single) && repeats_one_letter(&spelling.name)
+}
+
 impl FlagSpec {
     /// Take the value, joiner and further spellings of `tail`, the parse of
     /// the text that follows a sigil this spec already holds.

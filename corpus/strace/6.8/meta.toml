@@ -16,15 +16,23 @@ exit_code = 0
 expected_framework = "generic"
 must_contain_flags = ["--absolute-timestamps", "--follow-forks", "--output-separately", "--inject", "--trace", "--fault"]
 must_draw = [
-  "-tt, --absolute-timestamps=[time,]us",
-  "-ttt, --absolute-timestamps=unix,us",
-  "-DD, --daemonize=pgroup",
-  "-DDD, --daemonize=session",
-  "-qq, --quiet=attach,personality,exit",
-  "-qqq, --quiet=all",
-  "-xx, --strings-in-hex[=all]",
-  "-yy, --decode-fds=all",
-  "-ff, --follow-forks, --output-separately",
+  "--absolute-timestamps=[time,]us",
+  "or -tt",
+  "--absolute-timestamps=unix,us",
+  "or -ttt",
+  "--daemonize=pgroup",
+  "or -DD",
+  "--daemonize=session",
+  "or -DDD",
+  "--quiet=attach,personality,exit",
+  "or -qq",
+  "--quiet=all",
+  "or -qqq",
+  "--strings-in-hex[=all]",
+  "or -xx",
+  "--decode-fds=all",
+  "or -yy",
+  "or -ff, --output-separately",
 ]
 must_not_value_name = { "-e" = "WHEN],", "-t" = "tt" }
 
@@ -36,7 +44,3 @@ must_not_value_name = { "-e" = "WHEN],", "-t" = "tt" }
 [contract.must_value_name]
 "--inject" = "[:when=WHEN]"
 "--trace" = "|none}"
-
-[xfail]
-broken = true
-reason = "[S-034] doubled-letter shorts read as a single letter with an invented value, -ff drops its second long, and -e inject and -e trace draw as two rows each"

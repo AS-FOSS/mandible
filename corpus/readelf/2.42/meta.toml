@@ -20,7 +20,3 @@ must_not_contain_positionals = ["ELF"]
 must_contain_positionals = ["elf-file(s)"]
 must_describe = { "--silent-truncation" = "If a symbol name is truncated, do not add [...] suffix" }
 must_not_value_name = { "--silent-truncation" = "If" }
-
-[xfail]
-broken = true
-reason = "a capitalised sentence after a one-space gap is read as a value and a description"
