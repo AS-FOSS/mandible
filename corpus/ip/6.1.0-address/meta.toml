@@ -36,7 +36,3 @@ address = ["IFADDR", "SCOPE-ID", "FLAG-LIST", "FLAG", "CONFFLAG-LIST", "CONFFLAG
 
 [contract.must_describe_positional_by_path]
 address = { SCOPE-ID = "[ host | link | global | NUMBER ]", FLAG-LIST = "[ FLAG-LIST ] FLAG" }
-
-[xfail]
-broken = true
-reason = "legend names with a hyphen (`SCOPE-ID := ...`) are dropped, so five operands are missing"

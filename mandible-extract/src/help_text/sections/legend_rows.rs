@@ -21,6 +21,13 @@ fn depth(text: &str) -> i32 {
         .sum()
 }
 
+/// A legend's name: a placeholder name that may also hold hyphens between
+/// its words (`SCOPE-ID`, `CONFFLAG-LIST`). Other callers keep the strict
+/// check. S-258.
+fn is_definition_name(name: &str) -> bool {
+    !name.ends_with('-') && is_placeholder_name(&name.replace('-', "_")) && !name.contains("--")
+}
+
 /// The legend lines of `raw`: an optional `where` / `Where:`, a placeholder
 /// name, `:=` and the text, which continues over wrapped lines while its
 /// brackets are open.
@@ -46,7 +53,7 @@ fn legends(raw: &str) -> Vec<Legend> {
             body.push_str(next.trim());
         }
         let is_options = body.trim_start_matches(['{', '[', ' ']).starts_with('-');
-        if is_placeholder_name(name) && !body.is_empty() && !is_options {
+        if is_definition_name(name) && !body.is_empty() && !is_options {
             out.push(Legend {
                 name: name.to_string(),
                 body,

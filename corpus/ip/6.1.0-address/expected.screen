@@ -1,0 +1,225 @@
+=== ip ===
+USAGE ──────────────────────────────────────────────────────────────────────
+  ip [ OPTIONS ] OBJECT { COMMAND | help }
+  ip [ -force ] -batch filename
+
+
+POSITIONALS (1) ────────────────────────────────────────────────────────────
+  COMMAND
+
+
+FLAGS (26) ─────────────────────────────────────────────────────────────────
+    -force
+
+Options ────────────────────────────────────────────────────────────────────
+    -V[ersion]
+    -s[tatistics]
+    -d[etails]
+    -r[esolve]
+    -h[uman-readable]
+    -iec
+    -j[son]
+    -p[retty]
+    -f[amily] {…}     values: inet, inet6, mpls, bridge, link
+-4
+-6
+-M
+-B
+-0
+    -l[oops] maximum-addr-flush-attempts
+    -br[ief]
+    -o[neline]
+    -t[imestamp]
+    -ts[hort]
+    -b[atch] [filename]
+    -rc[vbuf] [size]
+    -n[etns] name
+    -N[umeric]
+    -a[ll]
+    -c[olor]
+
+=== ip address ===
+USAGE ──────────────────────────────────────────────────────────────────────
+  ip address {add|change|replace} IFADDR dev IFNAME [ LIFETIME ] [
+      CONFFLAG-LIST ]
+  ip address del IFADDR dev IFNAME [mngtmpaddr]
+  ip address {save|flush} [ dev IFNAME ] [ scope SCOPE-ID ] [ to PREFIX ] [
+      FLAG-LIST ] [ label LABEL ] [up]
+  ip address [ show [ dev IFNAME ] [ scope SCOPE-ID ] [ master DEVICE ] [
+      type TYPE ] [ to PREFIX ] [ FLAG-LIST ] [ label LABEL ] [up] [ vrf
+      NAME ] ]
+  ip address {showdump|restore}
+
+
+POSITIONALS (9) ────────────────────────────────────────────────────────────
+  IFADDR         PREFIX | ADDR peer PREFIX
+  SCOPE-ID       [ host | link | global | NUMBER ]
+  FLAG-LIST      [ FLAG-LIST ] FLAG
+  FLAG           [ permanent | dynamic | secondary | primary | [-]tentative
+                 | [-]deprecated | [-]dadfailed | temporary | CONFFLAG-LIST
+                 ]
+  CONFFLAG-LIST  [ CONFFLAG-LIST ] CONFFLAG
+  CONFFLAG       [ home | nodad | mngtmpaddr | noprefixroute | autojoin ]
+  LIFETIME       [ valid_lft LFT ] [ preferred_lft LFT ]
+  LFT            forever | SECONDS
+  TYPE           values: vlan, veth, vcan, vxcan, dummy, ifb, macvlan,
+                 macvtap, bridge, bond, ipoib, ip6tnl, ipip, sit, vxlan,
+                 lowpan, gre, gretap, erspan, ip6gre, ip6gretap, ip6erspan,
+                 vti, nlmon, can, bond_slave, ipvlan, geneve, bridge_slave,
+                 hsr, macsec, netdevsim
+
+=== ip address add ===
+USAGE ──────────────────────────────────────────────────────────────────────
+  ip address {add|change|replace} IFADDR dev IFNAME [ LIFETIME ] [
+      CONFFLAG-LIST ]
+
+
+POSITIONALS (4) ────────────────────────────────────────────────────────────
+  IFADDR
+  IFNAME
+  LIFETIME
+  CONFFLAG-LIST
+
+=== ip address change ===
+USAGE ──────────────────────────────────────────────────────────────────────
+  ip address {add|change|replace} IFADDR dev IFNAME [ LIFETIME ] [
+      CONFFLAG-LIST ]
+
+
+POSITIONALS (4) ────────────────────────────────────────────────────────────
+  IFADDR
+  IFNAME
+  LIFETIME
+  CONFFLAG-LIST
+
+=== ip address replace ===
+USAGE ──────────────────────────────────────────────────────────────────────
+  ip address {add|change|replace} IFADDR dev IFNAME [ LIFETIME ] [
+      CONFFLAG-LIST ]
+
+
+POSITIONALS (4) ────────────────────────────────────────────────────────────
+  IFADDR
+  IFNAME
+  LIFETIME
+  CONFFLAG-LIST
+
+=== ip address del ===
+USAGE ──────────────────────────────────────────────────────────────────────
+  ip address del IFADDR dev IFNAME [mngtmpaddr]
+
+
+POSITIONALS (2) ────────────────────────────────────────────────────────────
+  IFADDR
+  IFNAME
+
+=== ip address save ===
+USAGE ──────────────────────────────────────────────────────────────────────
+  ip address {save|flush} [ dev IFNAME ] [ scope SCOPE-ID ] [ to PREFIX ] [
+      FLAG-LIST ] [ label LABEL ] [up]
+
+
+POSITIONALS (5) ────────────────────────────────────────────────────────────
+  IFNAME
+  SCOPE-ID
+  PREFIX
+  FLAG-LIST
+  LABEL
+
+=== ip address flush ===
+USAGE ──────────────────────────────────────────────────────────────────────
+  ip address {save|flush} [ dev IFNAME ] [ scope SCOPE-ID ] [ to PREFIX ] [
+      FLAG-LIST ] [ label LABEL ] [up]
+
+
+POSITIONALS (5) ────────────────────────────────────────────────────────────
+  IFNAME
+  SCOPE-ID
+  PREFIX
+  FLAG-LIST
+  LABEL
+
+=== ip address show ===
+USAGE ──────────────────────────────────────────────────────────────────────
+  ip address [ show [ dev IFNAME ] [ scope SCOPE-ID ] [ master DEVICE ] [
+      type TYPE ] [ to PREFIX ] [ FLAG-LIST ] [ label LABEL ] [up] [ vrf
+      NAME ] ]
+
+
+POSITIONALS (8) ────────────────────────────────────────────────────────────
+  IFNAME
+  SCOPE-ID
+  DEVICE
+  TYPE
+  PREFIX
+  FLAG-LIST
+  LABEL
+  NAME
+
+=== ip address showdump ===
+USAGE ──────────────────────────────────────────────────────────────────────
+  ip address {showdump|restore}
+
+=== ip address restore ===
+USAGE ──────────────────────────────────────────────────────────────────────
+  ip address {showdump|restore}
+
+=== ip addrlabel ===
+
+=== ip amt ===
+
+=== ip fou ===
+
+=== ip ila ===
+
+=== ip ioam ===
+
+=== ip l2tp ===
+
+=== ip link ===
+
+=== ip macsec ===
+
+=== ip maddress ===
+
+=== ip monitor ===
+
+=== ip mptcp ===
+
+=== ip mroute ===
+
+=== ip mrule ===
+
+=== ip neighbor ===
+
+=== ip neighbour ===
+
+=== ip netconf ===
+
+=== ip netns ===
+
+=== ip nexthop ===
+
+=== ip ntable ===
+
+=== ip ntbl ===
+
+=== ip route ===
+
+=== ip rule ===
+
+=== ip sr ===
+
+=== ip tap ===
+
+=== ip tcpmetrics ===
+
+=== ip token ===
+
+=== ip tunnel ===
+
+=== ip tuntap ===
+
+=== ip vrf ===
+
+=== ip xfrm ===

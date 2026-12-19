@@ -30,6 +30,10 @@ fn drawn_spellings(entity: &Entity) -> Vec<String> {
             if end.contains("[no-]") {
                 forms = vec![end.replace("[no-]", ""), end.replace("[no-]", "no-")];
             }
+            // `[!] -p` draws the optional negation mark; the flag is typed without it.
+            if let Some(bare) = end.strip_prefix("[!] ") {
+                forms = vec![bare.to_string()];
+            }
             for s in &entity.spellings {
                 if s.abbrev.is_some() && s.render() == *end {
                     forms.push(s.typed());

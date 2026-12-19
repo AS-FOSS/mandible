@@ -24,8 +24,3 @@ min_subcommands = 11
 new = "Generate a new migration file"
 rollback = "Rollback the most recent migration"
 help = "Shows a list of commands or help for one command"
-
-[xfail]
-broken = true
-reason = "commands with an alias (`new, n`, `rollback, down`, `help, h`) are dropped: 8 of 11 commands read"
-issue = "https://github.com/AS-FOSS/mandible/issues/232"

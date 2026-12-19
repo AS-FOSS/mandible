@@ -1,0 +1,694 @@
+name: ip
+usage:
+- 'Usage: ip [ OPTIONS ] OBJECT { COMMAND | help }'
+- '       ip [ -force ] -batch filename'
+positionals:
+- name: COMMAND
+  required: true
+  provenance:
+    sources:
+    - help-text
+flags:
+- spellings:
+  - -V[ersion]
+  group: 'OPTIONS :'
+  provenance:
+    sources:
+    - help-text
+- spellings:
+  - -s[tatistics]
+  group: 'OPTIONS :'
+  provenance:
+    sources:
+    - help-text
+- spellings:
+  - -d[etails]
+  group: 'OPTIONS :'
+  provenance:
+    sources:
+    - help-text
+- spellings:
+  - -r[esolve]
+  group: 'OPTIONS :'
+  provenance:
+    sources:
+    - help-text
+- spellings:
+  - -h[uman-readable]
+  group: 'OPTIONS :'
+  provenance:
+    sources:
+    - help-text
+- spellings:
+  - -iec
+  group: 'OPTIONS :'
+  provenance:
+    sources:
+    - help-text
+- spellings:
+  - -j[son]
+  group: 'OPTIONS :'
+  provenance:
+    sources:
+    - help-text
+- spellings:
+  - -p[retty]
+  group: 'OPTIONS :'
+  provenance:
+    sources:
+    - help-text
+- spellings:
+  - -f[amily]
+  value_kind: Required
+  choices:
+  - inet
+  - inet6
+  - mpls
+  - bridge
+  - link
+  group: 'OPTIONS :'
+  provenance:
+    sources:
+    - help-text
+- spellings:
+  - '-4'
+  group: 'OPTIONS :'
+  provenance:
+    sources:
+    - help-text
+- spellings:
+  - '-6'
+  group: 'OPTIONS :'
+  provenance:
+    sources:
+    - help-text
+- spellings:
+  - -M
+  group: 'OPTIONS :'
+  provenance:
+    sources:
+    - help-text
+- spellings:
+  - -B
+  group: 'OPTIONS :'
+  provenance:
+    sources:
+    - help-text
+- spellings:
+  - '-0'
+  group: 'OPTIONS :'
+  provenance:
+    sources:
+    - help-text
+- spellings:
+  - -l[oops]
+  value_name: maximum-addr-flush-attempts
+  value_kind: Required
+  group: 'OPTIONS :'
+  provenance:
+    sources:
+    - help-text
+- spellings:
+  - -br[ief]
+  group: 'OPTIONS :'
+  provenance:
+    sources:
+    - help-text
+- spellings:
+  - -o[neline]
+  group: 'OPTIONS :'
+  provenance:
+    sources:
+    - help-text
+- spellings:
+  - -t[imestamp]
+  group: 'OPTIONS :'
+  provenance:
+    sources:
+    - help-text
+- spellings:
+  - -ts[hort]
+  group: 'OPTIONS :'
+  provenance:
+    sources:
+    - help-text
+- spellings:
+  - -b[atch]
+  value_name: filename
+  value_kind: Optional
+  optional_join: separate
+  group: 'OPTIONS :'
+  provenance:
+    sources:
+    - help-text
+- spellings:
+  - -rc[vbuf]
+  value_name: size
+  value_kind: Optional
+  optional_join: separate
+  group: 'OPTIONS :'
+  provenance:
+    sources:
+    - help-text
+- spellings:
+  - -n[etns]
+  value_name: name
+  value_kind: Required
+  group: 'OPTIONS :'
+  provenance:
+    sources:
+    - help-text
+- spellings:
+  - -N[umeric]
+  group: 'OPTIONS :'
+  provenance:
+    sources:
+    - help-text
+- spellings:
+  - -a[ll]
+  group: 'OPTIONS :'
+  provenance:
+    sources:
+    - help-text
+- spellings:
+  - -c[olor]
+  group: 'OPTIONS :'
+  provenance:
+    sources:
+    - help-text
+- spellings:
+  - -force
+  provenance:
+    sources:
+    - help-text-synopsis
+provenance:
+  sources:
+  - help-text
+  confidence: 0.5
+children_filled: true
+subcommands:
+- name: address
+  usage:
+  - 'Usage: ip address {add|change|replace} IFADDR dev IFNAME [ LIFETIME ] [ CONFFLAG-LIST ]'
+  - '       ip address del IFADDR dev IFNAME [mngtmpaddr]'
+  - '       ip address {save|flush} [ dev IFNAME ] [ scope SCOPE-ID ] [ to PREFIX ] [ FLAG-LIST ] [ label LABEL ] [up]'
+  - '       ip address [ show [ dev IFNAME ] [ scope SCOPE-ID ] [ master DEVICE ] [ type TYPE ] [ to PREFIX ] [ FLAG-LIST ] [ label LABEL ] [up] [ vrf NAME ] ]'
+  - '       ip address {showdump|restore}'
+  positionals:
+  - name: IFADDR
+    description: PREFIX | ADDR peer PREFIX
+    provenance:
+      sources:
+      - help-text
+  - name: SCOPE-ID
+    required: true
+    description: '[ host | link | global | NUMBER ]'
+    provenance:
+      sources:
+      - help-text
+  - name: FLAG-LIST
+    description: '[ FLAG-LIST ] FLAG'
+    provenance:
+      sources:
+      - help-text
+  - name: FLAG
+    description: '[ permanent | dynamic | secondary | primary | [-]tentative | [-]deprecated | [-]dadfailed | temporary | CONFFLAG-LIST ]'
+    provenance:
+      sources:
+      - help-text
+  - name: CONFFLAG-LIST
+    description: '[ CONFFLAG-LIST ] CONFFLAG'
+    provenance:
+      sources:
+      - help-text
+  - name: CONFFLAG
+    description: '[ home | nodad | mngtmpaddr | noprefixroute | autojoin ]'
+    provenance:
+      sources:
+      - help-text
+  - name: LIFETIME
+    description: '[ valid_lft LFT ] [ preferred_lft LFT ]'
+    provenance:
+      sources:
+      - help-text
+  - name: LFT
+    description: forever | SECONDS
+    provenance:
+      sources:
+      - help-text
+  - name: TYPE
+    required: true
+    choices:
+    - vlan
+    - veth
+    - vcan
+    - vxcan
+    - dummy
+    - ifb
+    - macvlan
+    - macvtap
+    - bridge
+    - bond
+    - ipoib
+    - ip6tnl
+    - ipip
+    - sit
+    - vxlan
+    - lowpan
+    - gre
+    - gretap
+    - erspan
+    - ip6gre
+    - ip6gretap
+    - ip6erspan
+    - vti
+    - nlmon
+    - can
+    - bond_slave
+    - ipvlan
+    - geneve
+    - bridge_slave
+    - hsr
+    - macsec
+    - netdevsim
+    provenance:
+      sources:
+      - help-text
+  provenance:
+    sources:
+    - help-text
+    confidence: 0.0
+  children_filled: true
+  heading_attested: true
+  help_slot_attested: true
+  subcommands:
+  - name: add
+    usage:
+    - ip address {add|change|replace} IFADDR dev IFNAME [ LIFETIME ] [ CONFFLAG-LIST ]
+    positionals:
+    - name: IFADDR
+      required: true
+      provenance:
+        sources:
+        - help-text
+    - name: IFNAME
+      required: true
+      provenance:
+        sources:
+        - help-text
+    - name: LIFETIME
+      provenance:
+        sources:
+        - help-text
+    - name: CONFFLAG-LIST
+      provenance:
+        sources:
+        - help-text
+    provenance:
+      sources:
+      - help-text
+    children_filled: true
+    invocation_attested: true
+  - name: change
+    usage:
+    - ip address {add|change|replace} IFADDR dev IFNAME [ LIFETIME ] [ CONFFLAG-LIST ]
+    positionals:
+    - name: IFADDR
+      required: true
+      provenance:
+        sources:
+        - help-text
+    - name: IFNAME
+      required: true
+      provenance:
+        sources:
+        - help-text
+    - name: LIFETIME
+      provenance:
+        sources:
+        - help-text
+    - name: CONFFLAG-LIST
+      provenance:
+        sources:
+        - help-text
+    provenance:
+      sources:
+      - help-text
+    children_filled: true
+    invocation_attested: true
+  - name: replace
+    usage:
+    - ip address {add|change|replace} IFADDR dev IFNAME [ LIFETIME ] [ CONFFLAG-LIST ]
+    positionals:
+    - name: IFADDR
+      required: true
+      provenance:
+        sources:
+        - help-text
+    - name: IFNAME
+      required: true
+      provenance:
+        sources:
+        - help-text
+    - name: LIFETIME
+      provenance:
+        sources:
+        - help-text
+    - name: CONFFLAG-LIST
+      provenance:
+        sources:
+        - help-text
+    provenance:
+      sources:
+      - help-text
+    children_filled: true
+    invocation_attested: true
+  - name: del
+    usage:
+    - ip address del IFADDR dev IFNAME [mngtmpaddr]
+    positionals:
+    - name: IFADDR
+      required: true
+      provenance:
+        sources:
+        - help-text
+    - name: IFNAME
+      required: true
+      provenance:
+        sources:
+        - help-text
+    provenance:
+      sources:
+      - help-text
+    children_filled: true
+    invocation_attested: true
+  - name: save
+    usage:
+    - ip address {save|flush} [ dev IFNAME ] [ scope SCOPE-ID ] [ to PREFIX ] [ FLAG-LIST ] [ label LABEL ] [up]
+    positionals:
+    - name: IFNAME
+      required: true
+      provenance:
+        sources:
+        - help-text
+    - name: SCOPE-ID
+      required: true
+      provenance:
+        sources:
+        - help-text
+    - name: PREFIX
+      required: true
+      provenance:
+        sources:
+        - help-text
+    - name: FLAG-LIST
+      provenance:
+        sources:
+        - help-text
+    - name: LABEL
+      required: true
+      provenance:
+        sources:
+        - help-text
+    provenance:
+      sources:
+      - help-text
+    children_filled: true
+    invocation_attested: true
+  - name: flush
+    usage:
+    - ip address {save|flush} [ dev IFNAME ] [ scope SCOPE-ID ] [ to PREFIX ] [ FLAG-LIST ] [ label LABEL ] [up]
+    positionals:
+    - name: IFNAME
+      required: true
+      provenance:
+        sources:
+        - help-text
+    - name: SCOPE-ID
+      required: true
+      provenance:
+        sources:
+        - help-text
+    - name: PREFIX
+      required: true
+      provenance:
+        sources:
+        - help-text
+    - name: FLAG-LIST
+      provenance:
+        sources:
+        - help-text
+    - name: LABEL
+      required: true
+      provenance:
+        sources:
+        - help-text
+    provenance:
+      sources:
+      - help-text
+    children_filled: true
+    invocation_attested: true
+  - name: show
+    usage:
+    - ip address [ show [ dev IFNAME ] [ scope SCOPE-ID ] [ master DEVICE ] [ type TYPE ] [ to PREFIX ] [ FLAG-LIST ] [ label LABEL ] [up] [ vrf NAME ] ]
+    positionals:
+    - name: IFNAME
+      required: true
+      provenance:
+        sources:
+        - help-text
+    - name: SCOPE-ID
+      required: true
+      provenance:
+        sources:
+        - help-text
+    - name: DEVICE
+      required: true
+      provenance:
+        sources:
+        - help-text
+    - name: TYPE
+      required: true
+      provenance:
+        sources:
+        - help-text
+    - name: PREFIX
+      required: true
+      provenance:
+        sources:
+        - help-text
+    - name: FLAG-LIST
+      provenance:
+        sources:
+        - help-text
+    - name: LABEL
+      required: true
+      provenance:
+        sources:
+        - help-text
+    - name: NAME
+      required: true
+      provenance:
+        sources:
+        - help-text
+    provenance:
+      sources:
+      - help-text
+    children_filled: true
+    invocation_attested: true
+  - name: showdump
+    usage:
+    - ip address {showdump|restore}
+    provenance:
+      sources:
+      - help-text
+    children_filled: true
+    invocation_attested: true
+  - name: restore
+    usage:
+    - ip address {showdump|restore}
+    provenance:
+      sources:
+      - help-text
+    children_filled: true
+    invocation_attested: true
+- name: addrlabel
+  provenance:
+    sources:
+    - help-text
+  heading_attested: true
+  help_slot_attested: true
+- name: amt
+  provenance:
+    sources:
+    - help-text
+  heading_attested: true
+  help_slot_attested: true
+- name: fou
+  provenance:
+    sources:
+    - help-text
+  heading_attested: true
+  help_slot_attested: true
+- name: ila
+  provenance:
+    sources:
+    - help-text
+  heading_attested: true
+  help_slot_attested: true
+- name: ioam
+  provenance:
+    sources:
+    - help-text
+  heading_attested: true
+  help_slot_attested: true
+- name: l2tp
+  provenance:
+    sources:
+    - help-text
+  heading_attested: true
+  help_slot_attested: true
+- name: link
+  provenance:
+    sources:
+    - help-text
+  heading_attested: true
+  help_slot_attested: true
+- name: macsec
+  provenance:
+    sources:
+    - help-text
+  heading_attested: true
+  help_slot_attested: true
+- name: maddress
+  provenance:
+    sources:
+    - help-text
+  heading_attested: true
+  help_slot_attested: true
+- name: monitor
+  provenance:
+    sources:
+    - help-text
+  heading_attested: true
+  help_slot_attested: true
+- name: mptcp
+  provenance:
+    sources:
+    - help-text
+  heading_attested: true
+  help_slot_attested: true
+- name: mroute
+  provenance:
+    sources:
+    - help-text
+  heading_attested: true
+  help_slot_attested: true
+- name: mrule
+  provenance:
+    sources:
+    - help-text
+  heading_attested: true
+  help_slot_attested: true
+- name: neighbor
+  provenance:
+    sources:
+    - help-text
+  heading_attested: true
+  help_slot_attested: true
+- name: neighbour
+  provenance:
+    sources:
+    - help-text
+  heading_attested: true
+  help_slot_attested: true
+- name: netconf
+  provenance:
+    sources:
+    - help-text
+  heading_attested: true
+  help_slot_attested: true
+- name: netns
+  provenance:
+    sources:
+    - help-text
+  heading_attested: true
+  help_slot_attested: true
+- name: nexthop
+  provenance:
+    sources:
+    - help-text
+  heading_attested: true
+  help_slot_attested: true
+- name: ntable
+  provenance:
+    sources:
+    - help-text
+  heading_attested: true
+  help_slot_attested: true
+- name: ntbl
+  provenance:
+    sources:
+    - help-text
+  heading_attested: true
+  help_slot_attested: true
+- name: route
+  provenance:
+    sources:
+    - help-text
+  heading_attested: true
+  help_slot_attested: true
+- name: rule
+  provenance:
+    sources:
+    - help-text
+  heading_attested: true
+  help_slot_attested: true
+- name: sr
+  provenance:
+    sources:
+    - help-text
+  heading_attested: true
+  help_slot_attested: true
+- name: tap
+  provenance:
+    sources:
+    - help-text
+  heading_attested: true
+  help_slot_attested: true
+- name: tcpmetrics
+  provenance:
+    sources:
+    - help-text
+  heading_attested: true
+  help_slot_attested: true
+- name: token
+  provenance:
+    sources:
+    - help-text
+  heading_attested: true
+  help_slot_attested: true
+- name: tunnel
+  provenance:
+    sources:
+    - help-text
+  heading_attested: true
+  help_slot_attested: true
+- name: tuntap
+  provenance:
+    sources:
+    - help-text
+  heading_attested: true
+  help_slot_attested: true
+- name: vrf
+  provenance:
+    sources:
+    - help-text
+  heading_attested: true
+  help_slot_attested: true
+- name: xfrm
+  provenance:
+    sources:
+    - help-text
+  heading_attested: true
+  help_slot_attested: true

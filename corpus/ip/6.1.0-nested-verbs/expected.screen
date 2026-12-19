@@ -149,6 +149,12 @@ USAGE ────────────────────────�
   ip mptcp limits show
   ip mptcp monitor
 
+
+POSITIONALS (3) ────────────────────────────────────────────────────────────
+  FLAG-LIST   [ FLAG-LIST ] FLAG
+  FLAG        [ signal | subflow | backup | fullmesh ]
+  CHANGE-OPT  [ backup | nobackup | fullmesh | nofullmesh ]
+
 === ip mptcp endpoint ===
 USAGE ──────────────────────────────────────────────────────────────────────
   ip mptcp endpoint add ADDRESS [ dev NAME ] [ id ID ] [ port NR ] [
