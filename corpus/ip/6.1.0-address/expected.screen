@@ -52,7 +52,8 @@ USAGE ────────────────────────�
 
 
 POSITIONALS (9) ────────────────────────────────────────────────────────────
-  IFADDR         PREFIX | ADDR peer PREFIX
+  IFADDR         PREFIX | ADDR peer PREFIX [ broadcast ADDR ] [ anycast ADDR
+                 ] [ label IFNAME ] [ scope SCOPE-ID ] [ metric METRIC ]
   SCOPE-ID       [ host | link | global | NUMBER ]
   FLAG-LIST      [ FLAG-LIST ] FLAG
   FLAG           [ permanent | dynamic | secondary | primary | [-]tentative

@@ -6315,3 +6315,14 @@ entry's `tools` field and nothing else. It does not get a new entry.
 - tools: kernel-install
 - handling: Fixed. In a `|` list of lowercase words, the last choice may be a word followed by `:…` or `:...`. It is a value, kept as printed. Fixture: `corpus/kernel-install/255`.
 - fleet: full-`PATH` sweep of 2311 tools, 2026-12-20: only kernel-install changed (`--entry-token` from no values to five). No other tool changed.
+
+### S-289: the lines under a `NAME :=` line are its text
+
+- id: S-289
+- looks like: |
+      IFADDR := PREFIX | ADDR peer PREFIX
+                [ broadcast ADDR ] [ anycast ADDR ]
+                [ label IFNAME ] [ scope SCOPE-ID ] [ metric METRIC ]
+- tools: ip
+- handling: Fixed. A legend's text continues over every line indented deeper than the `NAME :=` line, until a blank line, a line holding `:=` or a line that is not deeper. Wrapped text under an open bracket still continues as before. Words in the longer text name no operand unless a legend defines them. Fixture: `corpus/ip/6.1.0-address`.
+- fleet: pending

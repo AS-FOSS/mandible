@@ -196,7 +196,7 @@ subcommands:
   - '       ip address {showdump|restore}'
   positionals:
   - name: IFADDR
-    description: PREFIX | ADDR peer PREFIX
+    description: PREFIX | ADDR peer PREFIX [ broadcast ADDR ] [ anycast ADDR ] [ label IFNAME ] [ scope SCOPE-ID ] [ metric METRIC ]
     provenance:
       sources:
       - help-text

@@ -17,6 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - [S-285] A paragraph at the left margin after a blank line is no longer read as the values of the option above it. It joins the page description. kernel-install's `--image-policy` lost the value `installkernel`.
 - [S-286] A value list ending in a word with a free tail, `machine-id|os-id|auto|literal:…`, is read as values, kept as printed. kernel-install's `--entry-token` lists its five values.
 - [S-258] Operands defined with a hyphen (`SCOPE-ID := ...`, `FLAG-LIST := ...`) are kept. `ip address` shows five more operands.
+- [S-289] An operand defined over several lines (`IFADDR := PREFIX | ADDR peer PREFIX` and the two lines under it) keeps its whole text. `ip address` shows the `broadcast`, `anycast`, `label`, `scope` and `metric` parts.
 - `mandible --report` reads a version printed alone under a `VERSION:` heading.
 
 ## [0.9.2] - 2026-12-19

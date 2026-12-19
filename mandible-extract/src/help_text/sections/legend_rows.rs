@@ -4,6 +4,7 @@
 //! legend use becomes an operand when it was not one; a `{ a | b }` list of
 //! plain lowercase words is its values. Legends follow the other operands, in
 //! their own order. A dash-led list is an option production, not a legend.
+//! Lines indented deeper than the `NAME :=` line belong to its text (S-289).
 
 use super::production_commands::is_placeholder_name;
 use super::*;
@@ -29,8 +30,9 @@ fn is_definition_name(name: &str) -> bool {
 }
 
 /// The legend lines of `raw`: an optional `where` / `Where:`, a placeholder
-/// name, `:=` and the text, which continues over wrapped lines while its
-/// brackets are open.
+/// name, `:=` and the text. It continues over the lines indented deeper than
+/// the legend line, and over wrapped lines while its brackets are open.
+/// Either stops at a blank line or a line holding `:=`.
 fn legends(raw: &str) -> Vec<Legend> {
     const MAX_WRAP: usize = 20;
     let lines: Vec<&str> = raw.lines().collect();
@@ -45,8 +47,10 @@ fn legends(raw: &str) -> Vec<Legend> {
         };
         let name = name.trim();
         let mut body = body.trim().to_string();
+        let indent = leading_whitespace(line);
         for next in lines.iter().skip(at + 1).take(MAX_WRAP) {
-            if depth(&body) <= 0 || next.trim().is_empty() || next.contains(":=") {
+            let deeper = leading_whitespace(next) > indent;
+            if !(deeper || depth(&body) > 0) || next.trim().is_empty() || next.contains(":=") {
                 break;
             }
             body.push(' ');
