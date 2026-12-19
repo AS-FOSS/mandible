@@ -13,7 +13,7 @@
 [![License](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue.svg?style=flat-square)](#license)
 ![Platform](https://img.shields.io/badge/platform-linux%20%7C%20macOS-lightgrey.svg?style=flat-square)
 
-[Install](#install) • [How it works](#how-it-works) • [Accuracy](#is-it-actually-universal) • [Wiki](https://github.com/AS-FOSS/mandible/wiki) • [Contributing](#contributing)
+[How it works](#how-it-works) • [Accuracy](#is-it-actually-universal) • [Install](#install) • [Wiki](https://github.com/AS-FOSS/mandible/wiki) • [Contributing](#contributing)
 
 </div>
 
@@ -37,20 +37,6 @@ $ mandible docker
 
 > [!TIP]
 > Try running `mandible mandible`
-
-## Install
-
-Linux and macOS, on x86_64 and arm64.
-
-| | |
-|---|---|
-| **Homebrew** | `brew install as-foss/mandible/mandible` |
-| **Fedora / EPEL** | `sudo dnf copr enable as-foss/mandible && sudo dnf install mandible` |
-| **Nix** | `nix run github:AS-FOSS/mandible/latest` |
-| **Cargo** | `cargo binstall mandible`, or `cargo install mandible` to build it |
-| **Debian / Ubuntu** | [Add the apt repository](https://github.com/AS-FOSS/mandible/wiki/Install#debian-and-ubuntu) |
-
-[Every way to install](https://github.com/AS-FOSS/mandible/wiki/Install): Nix in a flake, updating, and direct downloads.
 
 ## How it works
 
@@ -97,6 +83,13 @@ when every one of its flags and subcommands is read right. Every older release i
 on the same tools, which gives the line above, and the dashed line is the goal: 90%.
 In other words: pick a tool mandible has never been tested against, and about 6 times
 in 10 every flag and subcommand comes out right. [How the numbers are made](docs/accuracy.md).
+
+## Install
+
+Linux and macOS, on x86_64 and arm64. The [install page](https://github.com/AS-FOSS/mandible/wiki/Install) has the commands for
+[Homebrew](https://github.com/AS-FOSS/mandible/wiki/Install#homebrew), [Debian and Ubuntu](https://github.com/AS-FOSS/mandible/wiki/Install#debian-and-ubuntu),
+[Fedora and EPEL](https://github.com/AS-FOSS/mandible/wiki/Install#fedora-and-epel), [Nix](https://github.com/AS-FOSS/mandible/wiki/Install#nix),
+[Cargo](https://github.com/AS-FOSS/mandible/wiki/Install#cargo) and [direct downloads](https://github.com/AS-FOSS/mandible/wiki/Install#direct-download).
 
 ## Learn more
 

@@ -35,6 +35,7 @@ def main() -> None:
 
     for f in pages:
         text = open(os.path.join(GUIDE, f), encoding="utf-8").read()
+        text = re.sub(r"\A# .+\n+", "", text)  # GitHub prints the page name as the title
         text = re.sub(r"\]\(()([^)\s]+)\)", link, text)
         text += f"\n---\n_This page is copied from [docs/guide/{f}]({REPO}/blob/{ref}/docs/guide/{f}) at each release._\n"
         with open(os.path.join(wiki, names[f] + ".md"), "w", encoding="utf-8") as fh:
