@@ -64,9 +64,7 @@ Help written by hand is read with general rules for the common layouts. When man
 cannot make sense of a page, `t` still shows it as the tool printed it.
 
 > [!TIP]
-> Open straight at a subcommand: `mandible cargo clippy`. Subcommands that live
-> as separate `<tool>-<sub>` binaries (`cargo-clippy`, `git-lfs`) show up too,
-> marked `unverified`: they were found on `PATH`, not in the parent's own help.
+> Go straight to a subcommand: `mandible cargo clippy`
 
 ## Is it actually universal?
 
