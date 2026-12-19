@@ -41,31 +41,15 @@ fn a_refusal_leaves_stdout_empty_and_explains_itself_on_stderr() {
     );
 }
 
-/// `mandible mandible` is an about screen printed to stdout. Under
-/// `--print-selection` stdout belongs to the calling shell, so the easter
-/// egg must not fire there — a binding invoked on the word `mandible`
-/// would otherwise hand the user an ASCII banner to run.
+/// The intro of `mandible mandible` draws on a terminal only: with stdout
+/// redirected nothing lands there, with or without `--print-selection`.
 #[test]
-fn the_about_screen_never_reaches_a_print_selection_stdout() {
-    let plain = mandible()
-        .arg("mandible")
-        .output()
-        .expect("failed to run mandible");
-    assert!(
-        !plain.stdout.is_empty(),
-        "precondition: `mandible mandible` prints the about screen"
-    );
-
-    let piped = mandible()
-        .args(["--print-selection", "mandible"])
-        .output()
-        .expect("failed to run mandible");
-    assert_eq!(
-        piped.stdout,
-        b"",
-        "stdout must stay empty: {:?}",
-        String::from_utf8_lossy(&piped.stdout)
-    );
+fn the_intro_never_reaches_a_redirected_stdout() {
+    for args in [&["mandible"][..], &["--print-selection", "mandible"]] {
+        let out = mandible().args(args).output().expect("failed to run");
+        assert!(!out.status.success(), "{args:?}");
+        assert!(out.stdout.is_empty(), "{args:?}: stdout must stay empty");
+    }
 }
 
 /// The diagnostic flags all print to stdout, so combining one with

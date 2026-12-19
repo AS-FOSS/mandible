@@ -7,7 +7,6 @@
 #![warn(clippy::too_many_lines)]
 #![warn(clippy::cognitive_complexity)]
 
-mod about;
 mod app_runner;
 mod background;
 mod cli;
@@ -15,6 +14,7 @@ mod discovery;
 mod doctor;
 #[cfg(test)]
 mod doubles;
+mod intro;
 mod pipeline;
 mod probing;
 mod queue;
@@ -81,23 +81,12 @@ fn main() -> anyhow::Result<()> {
         anyhow::bail!(refusal);
     }
 
-    // `mandible mandible` shows the about screen rather than extracting
-    // the binary's own `--help`. Self-introspection is still available
-    // through `mandible --doctor mandible`, which runs the real pipeline
-    // against it — the form anyone actually wants for that purpose.
-    //
-    // Not under `--print-selection`, where stdout belongs to the calling
-    // shell: an easter egg printed there would be handed to the user as a
-    // command to run. In that mode mandible is a tool like any other, and
-    // browsing it composes `mandible` like browsing any other name does.
-    if cli.doctor.is_none()
-        && cli.report.is_none()
-        && !cli.print_selection
-        && tool == env!("CARGO_PKG_NAME")
-    {
-        about::print();
-        return Ok(());
+    // `mandible mandible` plays the intro, then opens mandible's own page.
+    let own_page = tool == env!("CARGO_PKG_NAME");
+    if own_page {
+        put_this_binary_first_on_path();
     }
+    let play_intro = own_page && cli.requested_path().is_none() && !cli.print_selection;
 
     let resolved = mandible_extract::resolve_tool(&tool);
     // Process-signalling and machine-state tools are no longer refused
@@ -203,5 +192,19 @@ fn main() -> anyhow::Result<()> {
     // (spec §5.2 step 1, §5.4).
     app.requested_path = cli.requested_path();
 
-    app_runner::run(app, sink)
+    app_runner::run(app, sink, play_intro)
+}
+
+/// Make `mandible` resolve to the running binary, so its own page describes
+/// this version and opens even when the binary is not installed.
+fn put_this_binary_first_on_path() {
+    let Ok(binary) = std::env::current_exe() else {
+        return;
+    };
+    let rest = std::env::var_os("PATH").unwrap_or_default();
+    let dirs = binary.parent().map(std::path::Path::to_path_buf);
+    let dirs = dirs.into_iter().chain(std::env::split_paths(&rest));
+    if let Ok(path) = std::env::join_paths(dirs) {
+        std::env::set_var("PATH", path);
+    }
 }

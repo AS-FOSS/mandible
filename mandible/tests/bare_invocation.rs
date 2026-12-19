@@ -56,3 +56,15 @@ fn asking_for_help_still_succeeds_on_stdout() {
         );
     }
 }
+
+/// mandible's own page is read with the rules of the library it is built
+/// with, not of one whose marker it carries to recognise other tools.
+#[test]
+fn mandible_recognises_its_own_library() {
+    let out = mandible()
+        .args(["--doctor", "mandible"])
+        .output()
+        .expect("failed to run");
+    let report = String::from_utf8_lossy(&out.stdout);
+    assert!(report.contains("clap (v3/v4) (from artifact)"), "{report}");
+}

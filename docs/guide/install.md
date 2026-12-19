@@ -74,8 +74,13 @@ nix flake update mandible
 
 Then rebuild as usual. `nix flake update` with no name updates every input.
 
-Two other addresses work. A tag such as `github:AS-FOSS/mandible/v0.9.1` stays on that release.
-`github:AS-FOSS/mandible`, with nothing after it, follows `main`, including work that is not released yet.
+To stay on one version, use its tag instead of `latest`:
+
+```nix
+inputs.mandible.url = "github:AS-FOSS/mandible/v0.9.1";
+```
+
+`github:AS-FOSS/mandible`, with nothing after it, follows `main`, including unreleased work.
 
 ## Cargo
 
