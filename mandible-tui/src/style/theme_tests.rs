@@ -146,7 +146,6 @@ fn none_and_no_color_draw_no_color_at_all() {
         assert!(!p.color);
         assert_eq!(drawn(p), [None, None, None, None, None, None, None]);
         assert!(bar_name(p).add_modifier.contains(Modifier::REVERSED));
-        assert_eq!(p.sgr(Role::Accent), None);
     }
 }
 
@@ -177,18 +176,4 @@ fn a_theme_changes_colors_and_never_a_modifier() {
             assert!(same(bar_text(p), bar_text(d)));
         }
     }
-}
-
-#[test]
-fn the_about_screen_codes_follow_the_theme_and_the_depth() {
-    let p = Palette::extended().themed(Theme::Default, Roles::DEFAULT);
-    assert_eq!(p.sgr(Role::Accent).as_deref(), Some("36"));
-    assert_eq!(p.sgr(Role::Muted).as_deref(), Some("90"));
-    let p = Palette::extended().themed(Theme::NordStyle, Roles::DEFAULT);
-    assert_eq!(p.sgr(Role::Accent).as_deref(), Some("38;5;110"));
-    assert_eq!(p.sgr(Role::Muted).as_deref(), Some("38;5;102"));
-    let p = Palette::basic().themed(Theme::NordStyle, Roles::DEFAULT);
-    assert_eq!(p.sgr(Role::Accent).as_deref(), Some("36"));
-    let p = Palette::extended().themed(Theme::HighContrast, Roles::DEFAULT);
-    assert_eq!(p.sgr(Role::Accent).as_deref(), Some("96"));
 }

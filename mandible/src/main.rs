@@ -7,7 +7,6 @@
 #![warn(clippy::too_many_lines)]
 #![warn(clippy::cognitive_complexity)]
 
-mod about;
 mod app_runner;
 mod background;
 mod cli;
@@ -15,6 +14,7 @@ mod discovery;
 mod doctor;
 #[cfg(test)]
 mod doubles;
+mod intro;
 mod pipeline;
 mod probing;
 mod queue;
@@ -27,7 +27,6 @@ mod shell_init;
 use clap::{CommandFactory, Parser};
 use cli::Cli;
 use mandible_tui::terminal::Sink;
-use std::io::Write;
 
 fn main() -> anyhow::Result<()> {
     tracing_subscriber::fmt()
@@ -67,23 +66,14 @@ fn main() -> anyhow::Result<()> {
     }
 
     let Some(tool) = cli.target_tool() else {
-        // A program whose whole job is showing people help answers a bare
-        // invocation with help, not with a one-line usage string: clap has
-        // already generated the real thing, listing every mode this
-        // paragraph would otherwise have to keep in sync by hand.
-        //
-        // On stderr, and exiting non-zero, because this *is* the error
-        // path — `-h`/`--help` remain the ways to ask for help on stdout,
-        // and nothing that reads mandible's stdout (a shell binding, a
-        // pipe) is handed a screen of text it did not ask for.
-        //
-        // The short line below is what carries the failing exit, since
-        // `std::process::exit` is confined to `mandible-extract/src/exec/`
-        // workspace-wide (see the `--doctor` note further down). It says
-        // only what is missing; the help above it says everything else.
-        let mut cmd = Cli::command();
-        write!(std::io::stderr(), "{}", cmd.render_help())?;
-        anyhow::bail!("no tool given");
+        // The same shape and exit status as clap's own usage errors. On
+        // stderr, so nothing reading stdout is handed text it did not ask for.
+        Cli::command()
+            .error(
+                clap::error::ErrorKind::MissingRequiredArgument,
+                "no tool given",
+            )
+            .exit();
     };
     let tool = tool.to_string();
 
@@ -91,23 +81,12 @@ fn main() -> anyhow::Result<()> {
         anyhow::bail!(refusal);
     }
 
-    // `mandible mandible` shows the about screen rather than extracting
-    // the binary's own `--help`. Self-introspection is still available
-    // through `mandible --doctor mandible`, which runs the real pipeline
-    // against it — the form anyone actually wants for that purpose.
-    //
-    // Not under `--print-selection`, where stdout belongs to the calling
-    // shell: an easter egg printed there would be handed to the user as a
-    // command to run. In that mode mandible is a tool like any other, and
-    // browsing it composes `mandible` like browsing any other name does.
-    if cli.doctor.is_none()
-        && cli.report.is_none()
-        && !cli.print_selection
-        && tool == env!("CARGO_PKG_NAME")
-    {
-        about::print();
-        return Ok(());
+    // `mandible mandible` plays the intro, then opens mandible's own page.
+    let own_page = tool == env!("CARGO_PKG_NAME");
+    if own_page {
+        put_this_binary_first_on_path();
     }
+    let play_intro = own_page && cli.requested_path().is_none() && !cli.print_selection;
 
     let resolved = mandible_extract::resolve_tool(&tool);
     // Process-signalling and machine-state tools are no longer refused
@@ -213,5 +192,19 @@ fn main() -> anyhow::Result<()> {
     // (spec §5.2 step 1, §5.4).
     app.requested_path = cli.requested_path();
 
-    app_runner::run(app, sink)
+    app_runner::run(app, sink, play_intro)
+}
+
+/// Make `mandible` resolve to the running binary, so its own page describes
+/// this version and opens even when the binary is not installed.
+fn put_this_binary_first_on_path() {
+    let Ok(binary) = std::env::current_exe() else {
+        return;
+    };
+    let rest = std::env::var_os("PATH").unwrap_or_default();
+    let dirs = binary.parent().map(std::path::Path::to_path_buf);
+    let dirs = dirs.into_iter().chain(std::env::split_paths(&rest));
+    if let Ok(path) = std::env::join_paths(dirs) {
+        std::env::set_var("PATH", path);
+    }
 }

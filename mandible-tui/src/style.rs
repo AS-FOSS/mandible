@@ -22,7 +22,7 @@
 //! - **The accent is spent only on the payload the user came for**: flag
 //!   spellings, the selected row, the focused pane's border.
 
-use mandible_core::config::{ColorIndex, Role, Roles, Theme};
+use mandible_core::config::{ColorIndex, Roles, Theme};
 use ratatui::style::{Color, Modifier, Style};
 
 /// The default theme's values as terminal colors, for the tests that check
@@ -80,7 +80,7 @@ pub const GRAY_RAMP_LAST: u8 = 255;
 /// the kind of thing that gets swapped.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Palette {
-    /// Whether to emit color at all — [`color_enabled_from_env`].
+    /// Whether to emit color at all — [`color_enabled_for_sink`].
     pub color: bool,
     /// Whether the xterm-256 palette is available — [`extended_from_env`].
     pub extended: bool,
@@ -151,42 +151,6 @@ impl Palette {
             Theme::Custom => self.with_roles(custom),
             theme => self.with_roles(theme.roles().unwrap_or_default()),
         }
-    }
-
-    /// The SGR parameters that set the foreground to `role`'s color, for
-    /// output written as escape codes outside ratatui. `None` without color.
-    pub fn sgr(self, role: Role) -> Option<String> {
-        if !self.color {
-            return None;
-        }
-        let (index, fallback) = match role {
-            Role::Accent => (self.roles.accent, Color::Cyan),
-            Role::Warning => (self.roles.warning, Color::Yellow),
-            Role::Muted => (self.roles.muted, Color::DarkGray),
-            Role::Section => (self.roles.section, Color::DarkGray),
-            Role::Group => (self.roles.group, Color::DarkGray),
-            Role::Selection => (self.roles.selection, Color::DarkGray),
-            Role::SelectionText => (self.roles.selection_text, Color::Gray),
-        };
-        Some(match self.pick(index, fallback) {
-            Color::Indexed(n) => format!("38;5;{n}"),
-            Color::DarkGray => "90".to_string(),
-            Color::Gray => "37".to_string(),
-            Color::Black => "30".to_string(),
-            Color::Red => "31".to_string(),
-            Color::Green => "32".to_string(),
-            Color::Yellow => "33".to_string(),
-            Color::Blue => "34".to_string(),
-            Color::Magenta => "35".to_string(),
-            Color::Cyan => "36".to_string(),
-            Color::LightRed => "91".to_string(),
-            Color::LightGreen => "92".to_string(),
-            Color::LightYellow => "93".to_string(),
-            Color::LightBlue => "94".to_string(),
-            Color::LightMagenta => "95".to_string(),
-            Color::LightCyan => "96".to_string(),
-            _ => "97".to_string(),
-        })
     }
 
     /// `index` as a terminal color: the named color for 0 to 15, else the
@@ -271,7 +235,7 @@ pub fn extended_from_env() -> bool {
 ///
 /// Split out so the rule can be tested over its whole input space: env
 /// vars are process-wide, and mutating them under a parallel test runner
-/// is unsound (see `color_enabled_from_env`'s own note). A test that
+/// is unsound (see `color_enabled_for_sink`'s own note). A test that
 /// restates the logic instead of calling it cannot fail when the logic
 /// changes, which is the one thing this test exists to do.
 fn announces_256_colors(colorterm: Option<&str>, term: Option<&str>) -> bool {
@@ -379,13 +343,6 @@ pub fn search_match() -> Style {
     Style::default().add_modifier(Modifier::UNDERLINED)
 }
 
-/// [`color_enabled_for_sink`] for output written to stdout — what a
-/// non-TUI command that prints there (the `mandible mandible` about
-/// screen) asks.
-pub fn color_enabled_from_env() -> bool {
-    color_enabled_for_sink(crate::terminal::Sink::Stdout)
-}
-
 /// True unless the user's environment asks for no color at all
 /// (`NO_COLOR`, <https://no-color.org> — any non-empty value disables
 /// color; unset or empty leaves color on), or `sink` is not a terminal.
@@ -407,7 +364,7 @@ pub fn color_enabled_for_sink(sink: crate::terminal::Sink) -> bool {
     }
     // And nothing is a terminal at the other end of a pipe. Writing SGR
     // sequences into a file or a grep is the conventional mistake here —
-    // `mandible mandible > notes.txt` should leave text, not escape codes.
+    // a redirected stream should hold text, not escape codes.
     sink.is_tty()
 }
 

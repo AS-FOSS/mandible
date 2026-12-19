@@ -4,104 +4,61 @@ use crate::shell_init::ShellInit;
 use clap::{Parser, ValueHint};
 use std::path::PathBuf;
 
-/// mandible: a universal, interactive TUI reference for CLI tools.
+// Each option's help is one plain line, so `-h` and `--help` print the same
+// page. The long text is `packaging/mandible.1`; a test keeps the two in step.
 #[derive(Parser, Debug)]
-#[command(name = "mandible", version, about, long_about = None)]
+#[command(name = "mandible", version)]
+#[command(
+    about = "Browse any command-line tool's help as a tree",
+    after_help = "See 'man mandible' for details, or https://github.com/AS-FOSS/mandible/wiki"
+)]
 #[command(group(clap::ArgGroup::new("diagnostic").args(["doctor", "report"]).multiple(true)))]
 pub struct Cli {
-    /// The tool to open, e.g. "git". Required unless `--doctor`, `--report`,
-    /// or `--review` is given.
-    ///
-    /// Completes to the command names on `$PATH`: the argument is a tool
-    /// mandible will run `--help` on, so the candidate set is exactly the
-    /// shell's own command table, not a list of files (spec §15).
+    /// Tool to open, such as git
     #[arg(value_hint = ValueHint::CommandName)]
     pub tool: Option<String>,
 
-    /// A subcommand path within TOOL to open at, e.g. `mandible cargo
-    /// clippy` or `mandible git remote add` (spec §5.4). Opens exactly
-    /// where browsing to that node would land; a name the tool's own help
-    /// never documents still lands when a `<tool>-<sub>` binary is on PATH,
-    /// marked unverified. TUI only — `--doctor` and `--report` describe a
-    /// whole tool, and take a tool name alone.
+    /// Subcommand to open at, such as 'remote add'
     #[arg(value_name = "SUBCOMMAND")]
     pub subcommand: Vec<String>,
 
-    /// Print extraction diagnostics for TOOL (tier statuses, node/flag
-    /// counts, %described, catalog vendoring date, timing) instead of
-    /// opening the TUI. See spec §5.3.
+    /// Show what mandible understood of a tool
     #[arg(long, value_name = "TOOL", value_hint = ValueHint::CommandName)]
     pub doctor: Option<String>,
 
-    /// Print a paste-ready bug report for TOOL (mandible's version, TOOL's
-    /// version if resolvable, the `--doctor` diagnostic, and a raw `--help`
-    /// capture) instead of opening the TUI, followed by the issues URL.
-    /// Symmetric with `--doctor`, not a `report` subcommand: `mandible`
-    /// already takes a bare `[TOOL]` positional (`mandible git`), so a
-    /// `report` subcommand would be ambiguous against a tool literally
-    /// named `report`.
+    // An option, not a `report` subcommand: `mandible report` already means
+    // "open the tool named report".
+    /// Print a bug report to paste into an issue
     #[arg(long, value_name = "TOOL", value_hint = ValueHint::CommandName)]
     pub report: Option<String>,
 
-    /// Print a shell completion script for SHELL to stdout and exit,
-    /// instead of opening the TUI. Packaged builds also install
-    /// pre-generated completions to the standard per-distro paths (spec
-    /// §15); this flag exists for `cargo install` users and anyone
-    /// scripting their own install (e.g. `mandible --completions zsh >
-    /// ~/.zfunc/_mandible`).
-    #[arg(long, value_name = "SHELL")]
-    pub completions: Option<clap_complete::Shell>,
-
-    /// Browse as usual, but make `Enter` print the selected command (plus
-    /// the selected flag, if search landed on one) to stdout and exit,
-    /// instead of expanding the row. The TUI itself draws on stderr, so
-    /// stdout carries the composed line and nothing else — which is what
-    /// lets a shell binding put it on the prompt, ready to edit:
-    /// `mandible --shell-init bash` prints one.
-    ///
-    /// Nothing is printed if you quit instead (`q`, `Ctrl-C`), so the
-    /// binding leaves the line alone. `→`/`l` still expand.
-    #[arg(long, conflicts_with_all = ["doctor", "report", "review", "completions", "shell_init"])]
-    pub print_selection: bool,
-
-    /// Print the shell integration for SHELL (`bash` or `zsh`) to stdout
-    /// and exit: a widget that opens `mandible --print-selection` on the
-    /// word already on your command line and replaces the line with what
-    /// you select. Add `eval "$(mandible --shell-init bash)"` to your
-    /// shell's rc file.
-    ///
-    /// Emitted by the binary rather than installed as a file, for the same
-    /// reason `--completions` is (spec §15): one generator, so no packaging
-    /// channel can ship a snippet that disagrees with the flags this
-    /// version has.
-    #[arg(long, value_name = "SHELL")]
-    pub shell_init: Option<ShellInit>,
-
-    /// Review `<dir>/<SEED>.toml`'s pending entries (`xtask audit sample`'s
-    /// output) one at a time, inside the real TUI: each tool opens exactly
-    /// as `mandible <tool>` would, and a verdict — `c`/`i`/`w`/`s` for
-    /// correct/incomplete/wrong/skip, then Enter — is written back to the
-    /// manifest immediately, before the next tool opens. Mutually exclusive
-    /// with `TOOL`/`--doctor`/`--report` in practice (checked first).
-    #[arg(long, value_name = "SEED")]
-    pub review: Option<u64>,
-
-    /// The directory `--review` reads and writes `<SEED>.toml` under.
-    /// Mirrors `xtask audit`'s own `--dir` default.
-    #[arg(long, default_value = "audit")]
-    pub audit_dir: PathBuf,
-
-    /// Let `--doctor` and `--report` probes run as long as they need.
-    /// Without it each probe is stopped after 30 seconds and the timeout is
-    /// reported as a failure.
+    /// Let --doctor and --report wait past 30 seconds
     #[arg(long, requires = "diagnostic")]
     pub no_timeout: bool,
 
-    /// Proceed when running as root (uid 0) instead of refusing. mandible
-    /// never asks for or gains privileges itself; this only lifts the
-    /// refusal on privilege the user already brought. See spec §6 rule 10.
+    /// Make Enter print the selected command and exit
+    #[arg(long, conflicts_with_all = ["doctor", "report", "review", "completions", "shell_init"])]
+    pub print_selection: bool,
+
+    /// Print the Ctrl-X m key binding for bash or zsh
+    #[arg(long, value_name = "SHELL", hide_possible_values = true)]
+    pub shell_init: Option<ShellInit>,
+
+    /// Print completions for bash, zsh, fish and others
+    #[arg(long, value_name = "SHELL", hide_possible_values = true)]
+    pub completions: Option<clap_complete::Shell>,
+
+    /// Run even as root
     #[arg(long)]
     pub allow_root: bool,
+
+    /// Judge the tools of an audit batch, one after another
+    #[arg(long, value_name = "SEED", hide = true)]
+    pub review: Option<u64>,
+
+    /// Folder that holds the audit batches
+    #[arg(long, default_value = "audit", hide = true)]
+    pub audit_dir: PathBuf,
 }
 
 impl Cli {
@@ -179,6 +136,32 @@ impl Cli {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use clap::CommandFactory;
+    use std::collections::BTreeSet;
+
+    /// The man page and the program list the same options, in both
+    /// directions, hidden ones included.
+    #[test]
+    fn the_man_page_documents_every_option_and_no_other() {
+        let page = concat!(env!("CARGO_MANIFEST_DIR"), "/../packaging/mandible.1");
+        let page = std::fs::read_to_string(page).expect("packaging/mandible.1");
+        let mut documented = BTreeSet::new();
+        for entry in page.split("\n.TP\n").skip(1) {
+            let tag = entry.lines().next().unwrap_or_default().replace("\\-", "-");
+            for word in tag.split(|c: char| !(c.is_ascii_alphanumeric() || c == '-')) {
+                if let Some(name) = word.strip_prefix("--") {
+                    documented.insert(name.to_string());
+                }
+            }
+        }
+        let mut command = Cli::command();
+        command.build();
+        let accepted: BTreeSet<String> = command
+            .get_arguments()
+            .filter_map(|arg| arg.get_long().map(str::to_string))
+            .collect();
+        assert_eq!(documented, accepted);
+    }
 
     fn parse(args: &[&str]) -> Cli {
         Cli::try_parse_from(std::iter::once("mandible").chain(args.iter().copied()))

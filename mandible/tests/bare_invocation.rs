@@ -1,11 +1,6 @@
 //! What `mandible` alone does, checked at the process boundary because
 //! that is where the answer lives: which stream the text lands on and what
 //! the exit status is are properties of the program, not of a function.
-//!
-//! A tool whose whole job is showing people help owes a bare invocation
-//! real help. It used to answer with a single unstructured
-//! `Error: usage: mandible <tool> (or: …)` line, which named three of its
-//! modes and no flags at all.
 
 use std::process::Command;
 
@@ -13,47 +8,37 @@ fn mandible() -> Command {
     Command::new(env!("CARGO_BIN_EXE_mandible"))
 }
 
-/// Bare `mandible`: clap's own help, on stderr, exiting non-zero.
-///
-/// Non-zero because nothing was asked for — a shell script that runs
-/// `mandible "$1"` with an empty argument must be able to tell that apart
-/// from a successful run. On stderr for the same reason: this is the error
-/// path, and stdout belongs to whoever is reading it (`--print-selection`'s
-/// shell binding most of all).
+/// Bare `mandible` is a usage error like any other: a short message on
+/// stderr, status 2, and nothing on stdout, which may belong to a script.
 #[test]
-fn a_bare_invocation_prints_help_and_fails() {
+fn a_bare_invocation_is_a_short_usage_error() {
     let out = mandible().output().expect("failed to run mandible");
 
-    assert!(!out.status.success(), "expected a non-zero exit");
-    assert_eq!(
-        out.stdout,
-        b"",
-        "stdout must stay empty: {:?}",
-        String::from_utf8_lossy(&out.stdout)
-    );
-
+    assert_eq!(out.status.code(), Some(2));
+    assert!(out.stdout.is_empty(), "stdout must stay empty");
     let stderr = String::from_utf8_lossy(&out.stderr);
-    assert!(
-        stderr.contains("Usage: mandible"),
-        "the generated usage line must be there: {stderr:?}"
-    );
-    // Structure, not a wall of prose: the shape only clap's own renderer
-    // produces, and the flags the hand-written line never mentioned.
-    for expected in ["Arguments:", "Options:", "--doctor", "--print-selection"] {
-        assert!(
-            stderr.contains(expected),
-            "help must contain {expected:?}: {stderr:?}"
-        );
+    for expected in ["no tool given", "Usage: mandible", "try '--help'"] {
+        assert!(stderr.contains(expected), "{expected:?} in {stderr:?}");
     }
+    assert!(!stderr.contains("--doctor"), "no option list: {stderr:?}");
+}
+
+/// Both spellings print one page, and the contributor options stay out of it.
+#[test]
+fn short_and_long_help_are_the_same_page() {
+    let page = |flag| mandible().arg(flag).output().expect("failed to run").stdout;
+    let short = page("-h");
+    assert_eq!(short, page("--help"));
+    let text = String::from_utf8_lossy(&short);
+    assert!(text.contains("--doctor"), "{text}");
+    assert!(!text.contains("--review"), "{text}");
     assert!(
-        !stderr.contains("usage: mandible <tool>"),
-        "the old one-line usage string must be gone: {stderr:?}"
+        text.lines().all(|line| line.chars().count() <= 80),
+        "{text}"
     );
 }
 
-/// Asking for help is still a success on stdout. The fix moves the
-/// *unasked-for* help to the error path; it must not drag `-h` there with
-/// it, which would break anything piping `mandible --help`.
+/// Asking for help is a success on stdout, so it can be piped.
 #[test]
 fn asking_for_help_still_succeeds_on_stdout() {
     for flag in ["-h", "--help"] {
@@ -70,4 +55,16 @@ fn asking_for_help_still_succeeds_on_stdout() {
             String::from_utf8_lossy(&out.stderr)
         );
     }
+}
+
+/// mandible's own page is read with the rules of the library it is built
+/// with, not of one whose marker it carries to recognise other tools.
+#[test]
+fn mandible_recognises_its_own_library() {
+    let out = mandible()
+        .args(["--doctor", "mandible"])
+        .output()
+        .expect("failed to run");
+    let report = String::from_utf8_lossy(&out.stdout);
+    assert!(report.contains("clap (v3/v4) (from artifact)"), "{report}");
 }

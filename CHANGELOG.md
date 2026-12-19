@@ -7,9 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.9.2] - 2026-12-19
+
 ### Changed
 
+- `mandible -h` and `--help` print the same short page, one plain line per option. `mandible` with no tool name prints a short error and exits with status 2 instead of 1.
+- The man page is rewritten to match the program, and the Nix package installs it.
 - Nix: the new `latest` branch always holds the newest release, so `nix run github:AS-FOSS/mandible/latest` runs released code only. The address without `/latest` keeps working and follows `main`.
+- `mandible mandible` plays its animation and then opens mandible's own page, instead of printing a text and exiting. Any key skips the animation.
+- The installation, configuration and contributing guides moved from the README to the wiki.
+
+### Fixed
+
+- The `mandible mandible` animation drifted down the screen in a window narrower than 92 columns. It now fits the window, on two rows when one is too wide.
+- mandible's own page is labelled `clap`, the library it is built with, instead of `cobra`.
+- The apt repository did not receive 0.9.1 and kept serving 0.9.0 until 2026-12-19. A release now fails when apt does not serve it.
+- `serde_json` is updated past three security advisories (RUSTSEC-2026-0649, 0650 and 0659).
 
 ## [0.9.1] - 2026-11-14
 

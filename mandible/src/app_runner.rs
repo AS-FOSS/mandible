@@ -103,9 +103,17 @@ pub fn new_app(tool: String, stub: mandible_core::CommandNode, sink: terminal::S
 
 /// Run the interactive TUI for `app` until the user quits. Always restores
 /// the terminal on the way out, even if the loop returns an error.
-pub fn run(mut app: App, sink: terminal::Sink) -> anyhow::Result<()> {
+pub fn run(mut app: App, sink: terminal::Sink, play_intro: bool) -> anyhow::Result<()> {
     let mut term = terminal::init(sink).context("failed to initialize the terminal")?;
-    let result = run_loop(&mut term, &mut app, sink);
+    let result = if play_intro {
+        crate::intro::play(&mut term, &app).map_err(Into::into)
+    } else {
+        Ok(true)
+    }
+    .and_then(|open| match open {
+        true => run_loop(&mut term, &mut app, sink),
+        false => Ok(LoopExit::Quit),
+    });
     let restore_result = terminal::restore(sink).context("failed to restore the terminal");
     // The loop's own error wins over the restore's, as it did when this
     // was one `result.and(restore_result)` — but the restore has already

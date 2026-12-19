@@ -34,7 +34,9 @@
           # this derivation packages the binary rather than re-running
           # verification that already gates every merge.
           doCheck = false;
-          postInstall = pkgs.lib.optionalString (pkgs.stdenv.buildPlatform.canExecute pkgs.stdenv.hostPlatform) ''
+          postInstall = ''
+            installManPage packaging/mandible.1
+          '' + pkgs.lib.optionalString (pkgs.stdenv.buildPlatform.canExecute pkgs.stdenv.hostPlatform) ''
             installShellCompletion --cmd mandible \
               --bash <($out/bin/mandible --completions bash) \
               --zsh <($out/bin/mandible --completions zsh) \

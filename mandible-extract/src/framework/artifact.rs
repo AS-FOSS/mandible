@@ -18,6 +18,7 @@ use super::Framework;
 use std::fs::File;
 use std::io::Read;
 use std::path::Path;
+use std::sync::LazyLock;
 
 /// Total bytes read from a binary artifact across the whole scan. See the
 /// module doc comment for why this is tens, not single-digit, megabytes.
@@ -50,32 +51,60 @@ const MAX_SCRIPT_SCAN_BYTES: usize = 64 * 1024;
 /// pulled in transitively, even though neither CLI is built on it [M-13].
 /// `GoFlag` is ordered last: a scan keeps looking past a `GoFlag` hit for
 /// anything earlier in this list before settling.
-const BINARY_MARKERS: &[(&[u8], Framework)] = &[
-    (b"spf13/cobra", Framework::Cobra),
-    (b"urfave/cli", Framework::UrfaveCli),
+const REVERSED_BINARY_MARKERS: &[(&[u8], Framework)] = &[
+    (&reversed(b"spf13/cobra"), Framework::Cobra),
+    (&reversed(b"/urfave/cli"), Framework::UrfaveCli),
     // clap v3+ split its implementation into an internal `clap_builder`
     // crate; v2 predates that split, so its absence alongside a `/clap-2.`
     // path fragment is the v2 signal instead.
-    (b"clap_builder", Framework::ClapV3V4),
-    (b"/clap-2.", Framework::ClapV2),
+    (&reversed(b"clap_builder"), Framework::ClapV3V4),
+    (&reversed(b"/clap-2."), Framework::ClapV2),
     // Two distinct wordings measured on real systems, both GNU argp
     // conventions: coreutils' own hand-rolled `--help` printer (`ls`,
     // `cp`, `rm`, ...) uses the first; the actual glibc `argp` library
     // footer (`tar`, and other tools that link it directly) uses the
     // second, newer phrasing.
     (
-        b"Mandatory arguments to long options are mandatory for short options too.",
+        &reversed(b"Mandatory arguments to long options are mandatory for short options too."),
         Framework::GnuArgp,
     ),
     (
-        b"Mandatory or optional arguments to long options are also mandatory or optional",
+        &reversed(
+            b"Mandatory or optional arguments to long options are also mandatory or optional",
+        ),
         Framework::GnuArgp,
     ),
-    (b"BusyBox is copyrighted", Framework::Busybox),
-    (b"picocli.CommandLine", Framework::Picocli),
-    (b"System.CommandLine", Framework::DotNetSystemCommandLine),
-    (b"flag provided but not defined:", Framework::GoFlag),
+    (&reversed(b"BusyBox is copyrighted"), Framework::Busybox),
+    (&reversed(b"picocli.CommandLine"), Framework::Picocli),
+    (
+        &reversed(b"System.CommandLine"),
+        Framework::DotNetSystemCommandLine,
+    ),
+    (
+        &reversed(b"flag provided but not defined:"),
+        Framework::GoFlag,
+    ),
 ];
+
+/// Markers are stored reversed so this program's own binary does not contain
+/// them: spelled out, they made mandible identify itself as a cobra tool.
+const fn reversed<const N: usize>(marker: &[u8; N]) -> [u8; N] {
+    let mut out = [0; N];
+    let mut i = 0;
+    while i < N {
+        out[i] = marker[N - 1 - i];
+        i += 1;
+    }
+    out
+}
+
+/// [`REVERSED_BINARY_MARKERS`] as they appear in an artifact, same order.
+static BINARY_MARKERS: LazyLock<Vec<(Vec<u8>, Framework)>> = LazyLock::new(|| {
+    let markers = REVERSED_BINARY_MARKERS.iter();
+    markers
+        .map(|(marker, framework)| (marker.iter().rev().copied().collect(), *framework))
+        .collect()
+});
 
 /// Interpreter named on a script's shebang line, used to pick which of
 /// [`SCRIPT_MARKERS`] apply.
