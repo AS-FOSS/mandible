@@ -275,7 +275,7 @@ fn read_wrapped_head(lines: &[&str], at: usize) -> Option<(String, usize)> {
 /// An option written as several heads, each spelling ending in a comma and
 /// going on at the next line (`-e inject=SET[...],` over
 /// `--inject=SET[...],` over the text): the joined head and the index past
-/// it. The comma that ends the last head is dropped. docs/shapes.md S-261
+/// it. The comma that ends the last head is dropped. docs/shapes.md S-282
 /// and corpus/strace/6.8.
 pub(super) fn comma_wrapped_head(lines: &[&str], at: usize) -> Option<(String, usize)> {
     let (mut text, mut next) = read_wrapped_head(lines, at)?;

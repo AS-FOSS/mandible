@@ -186,8 +186,8 @@ pub(super) fn parse_range_head(head: &str) -> Option<FlagSpec> {
 
 /// One letter written two or three times, then a comma and a `--long`
 /// spelling (`-tt, --absolute-timestamps=[time,]us`), is a spelling of its
-/// own, never the single letter with an invented value. Docs/shapes.md
-/// S-034 and corpus/strace/6.8.
+/// own, never the single letter with an invented value. See docs/shapes.md
+/// S-283 and corpus/strace/6.8.
 pub(super) fn doubled_short(run: &str, after_run: &str) -> Option<Spelling> {
     let long_follows = after_run
         .strip_prefix(',')
