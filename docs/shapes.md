@@ -6254,33 +6254,33 @@ entry's `tools` field and nothing else. It does not get a new entry.
 - handling: Fixed. A hanging-indent line under a usage line that does not start with the program name and is not a usage form is description when fewer than half its words are ALL-CAPS (`ELF` in a sentence); before, any ALL-CAPS word kept it in the usage form, where it invented a positional. Fixtures: `corpus/elfedit/2.42`, `corpus/readelf/2.42`, `corpus/pngfix/1.6.43`.
 - fleet: full-`PATH` sweep of 2310 tools, 2026-11-10: elfedit and readelf lose the invented `ELF` operand and gain their description; pngfix, sg_emc_trespass and sg_sanitize gain theirs. No flag lost.
 
-### S-282: a command row names the command and its aliases
+### S-284: a command row names the command and its aliases
 
-- id: S-282
+- id: S-284
 - looks like: |
       COMMANDS:
          new, n          Generate a new migration file
          rollback, down  Rollback the most recent migration
          help, h         Shows a list of commands or help for one command
-- tools: dbmate
+- tools: dbmate, cargo, ctr, containerd, runc
 - handling: Fixed. In a command list, a name column of comma-joined command-shaped names is one command: the first name is the command and the others are its aliases. A row may have three or more names, and operand placeholders may follow the last one. The row needs a description: a wrapped word list (`view, whoami`) is not a command. A column with any non-name part is still dropped. pnpm prints the short alias first (`ln, link`) and is read by the ragged-row rule (S-104). Fixture: `corpus/dbmate/2.38.2`.
 - fleet: full-`PATH` sweep of 2311 tools, 2026-12-20: 4 tools gained commands (cargo +5, ctr +9, containerd +1, runc +1, each with its aliases), each read on the rendered page. No flag, command or status loss; the 19 tools near the 10 s cap are identical on both builds.
 
-### S-283: a left-edge paragraph after the options is not the last option's values
+### S-285: a left-edge paragraph after the options is not the last option's values
 
-- id: S-283
+- id: S-285
 - looks like: |
           --image-policy=POLICY     Specify disk image dissection policy
 
       This program may also be invoked as 'installkernel':
         installkernel  [OPTIONS...] VERSION VMLINUZ [MAP] [INSTALLATION-DIR]
-- tools: kernel-install
+- tools: kernel-install, certbot, letsencrypt, h2xs, mbim-network, qmi-network, pango-segmentation, pngfix, rustup, sqfscat, unsquashfs, start-stop-daemon
 - handling: Fixed. A heading at the left margin after a blank line, with a block that no flag owns, joins the node description as written (heading, then the rows indented). Before, its rows became the values of the last flag. Fixture: `corpus/kernel-install/255`.
-- fleet: full-`PATH` sweep of 2311 tools, 2026-12-20: 16 tools stopped hanging the paragraph's rows on the last flag as values (kernel-install, certbot, letsencrypt, h2xs, mbim-network, qmi-network, pango-segmentation, pngfix, rustup, sqfscat, unsquashfs, start-stop-daemon) or gained the paragraph in the description (filan, procan, multipath, mpathpersist), each read on the rendered page. No flag lost.
+- fleet: full-`PATH` sweep of 2311 tools, 2026-12-20: 12 tools stopped hanging the paragraph's rows on the last flag as values (kernel-install, certbot, letsencrypt, h2xs, mbim-network, qmi-network, pango-segmentation, pngfix, rustup, sqfscat, unsquashfs, start-stop-daemon), each read on the rendered page. No flag lost.
 
-### S-284: a value list ends in a word with a free tail
+### S-286: a value list ends in a word with a free tail
 
-- id: S-284
+- id: S-286
 - looks like: |
       --entry-token=machine-id|os-id|os-image-id|auto|literal:…
 - tools: kernel-install

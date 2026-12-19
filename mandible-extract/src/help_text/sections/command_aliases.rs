@@ -1,5 +1,5 @@
 //! A command row whose name column joins names with commas is one command
-//! with aliases. `docs/shapes.md` S-282, `corpus/dbmate/2.38.2`.
+//! with aliases. `docs/shapes.md` S-284, `corpus/dbmate/2.38.2`.
 
 use super::*;
 
@@ -7,7 +7,7 @@ use super::*;
 /// `a, b, c`: the first name is the command, the others its aliases. The
 /// last name may be followed by operand placeholders. `None` unless there
 /// is a comma, a description and command-shaped names throughout (a wrapped
-/// word list such as npm's `view, whoami` has no description). See docs/shapes.md S-282.
+/// word list such as npm's `view, whoami` has no description). See docs/shapes.md S-284.
 pub(super) fn aliased_command_names<'a>(
     row: &'a str,
     desc: &str,

@@ -1,7 +1,7 @@
 //! A left-edge paragraph after a blank line that no flag owns is text about
 //! the tool, not values of the flag above it. When the fallback would hang
 //! its rows on the last flag as choices, they join the node description as
-//! written instead. `docs/shapes.md` S-283, `corpus/kernel-install/255`.
+//! written instead. `docs/shapes.md` S-285, `corpus/kernel-install/255`.
 
 use super::*;
 
