@@ -31,34 +31,15 @@ struct Above {
     alternates: bool,
 }
 
-/// Reflow each paragraph, keeping the structure its author marked and
-/// unwrapping everything else.
+/// Unwraps each paragraph's hard-wrapped lines and keeps the rest.
 ///
-/// A `--help` description is two kinds of text at once. Prose is
-/// hard-wrapped to whatever width the tool's author happened to write for;
-/// the pane re-wraps it to its own width, so those breaks are noise. But a
-/// bullet list, a table, an indented block and an example invocation are
-/// deliberate: `grep --help`'s
-///
-/// ```text
-/// Search for PATTERNS in each FILE.
-/// Example: grep -i 'hello world' menu.h main.c
-/// PATTERNS can contain multiple patterns separated by newlines.
-/// ```
-///
-/// has all three lines at column 0 with no blank line anywhere.
-///
-/// So each line is judged on its own. It keeps its break when it is a row
-/// ([`is_row`]) or an example invocation ([`is_example_row`]), or when it
-/// is indented under a row or a line ending in `:`. Any other line joins
-/// the flowing line above it at the same indent; indented past the text's
-/// margin, it joins only a line long enough to have been wrapped
-/// ([`WRAP_COLUMNS`]) and never when it opens with a dash or other symbol.
-///
-/// Indents are kept relative to the margin of the whole text (clamped to
-/// [`MAX_STRUCTURAL_INDENT`]), so a paragraph indented under another stays
-/// indented. Paragraph breaks survive and runs of blank lines collapse to
-/// one.
+/// A line keeps its break when it is a row ([`is_row`]), an example
+/// invocation ([`is_example_row`]), or indented under a row or a line
+/// ending in `:`. Any other line joins the flowing line above it at the
+/// same indent. Past the text's margin it joins only a line long enough to
+/// have been wrapped ([`WRAP_COLUMNS`]), never after a `|` and never when
+/// it opens with a symbol. Indents are relative to the whole text's margin,
+/// clamped to [`MAX_STRUCTURAL_INDENT`]; blank lines separate paragraphs.
 pub(super) fn reflow_structured(input: &str) -> String {
     let margin = input
         .split('\n')
@@ -100,7 +81,7 @@ pub(super) fn reflow_structured(input: &str) -> String {
         }
         let own = row || is_example_row(&content) || opener.is_some();
         let first_word = content.split(' ').next().unwrap_or_default();
-        // Measured on the logical line, not the printed one, so a second
+        // The length of the logical line, not the printed one, so a second
         // pass over the result reaches the same answer.
         let long_enough = logical.last().is_some_and(|(at, last)| {
             at + last.chars().count() + 1 + first_word.chars().count() > WRAP_COLUMNS

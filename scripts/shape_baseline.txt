@@ -8,7 +8,7 @@ block	3	mandible-core/src/node.rs
 block	1	mandible-core/src/notice.rs
 block	1	mandible-core/src/provenance.rs
 block	4	mandible-core/src/snapshot.rs
-block	5	mandible-core/src/text.rs
+block	4	mandible-core/src/text.rs
 block	2	mandible-extract/src/completion_script/mod.rs
 block	1	mandible-extract/src/exec/canary.rs
 block	3	mandible-extract/src/exec/containment.rs
