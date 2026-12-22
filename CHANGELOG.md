@@ -21,6 +21,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - [S-288] Rows of a number, a word and a text under an option (`1, anywhere:  no signals are blocked`) are its values. strace's `-I` lists four.
 - [S-290] strace's `-e NAME=X, --NAME=X` rows (`-e decode-fds=SET, --decode-fds=SET` and thirteen more) are one option with one value. The page draws `--decode-fds=SET` with `or -e decode-fds=SET` under it, and search finds it by `-e` or by the keyword.
 - [S-289] An operand defined over several lines (`IFADDR := PREFIX | ADDR peer PREFIX` and the two lines under it) keeps its whole text. `ip address` shows the `broadcast`, `anycast`, `label`, `scope` and `metric` parts.
+- [S-015] ffmpeg and ffplay option types keep their angle brackets (`<flags>`, `<int64>`), as printed.
+- [S-291] A value with a bracketed prefix is whole: gh's `--repo [HOST/]OWNER/REPO`, curl's `--proxy [protocol://]host[:port]` and git's `--fixup [(amend|reword):]commit`.
+- [S-262] screen's `-Logfile` shows its value `file`.
+- [S-035] Xvfb's `-cc` shows its value `int`.
+- [S-292] grub-mkimage's `-m` and `--memdisk=FILE` are one option.
+- [S-293] A description line printed at the left margin, between a row and its wrapped text, is kept. grub-mkimage's `--memdisk` has its whole description.
 - `mandible --report` reads a version printed alone under a `VERSION:` heading.
 
 ## [0.9.2] - 2026-12-19
