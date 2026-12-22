@@ -17,10 +17,16 @@ stdout = "help.txt"
 expected_framework = "generic"
 min_status = "ok"
 must_contain_flags = ["-Logfile", "-wipe", "-dmS"]
+must_draw = ["-D -RR Do whatever is needed to get a screen session."]
 
 [contract.must_value_name]
 "-Logfile" = "file"
+"-D" = "-RR"
 
 [contract.must_describe]
 "-Logfile" = "Set logfile name."
 
+
+[xfail]
+broken = true
+reason = "[S-296] the `-D -RR` row draws `-D` and drops `-RR`"
