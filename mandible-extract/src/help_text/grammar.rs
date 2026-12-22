@@ -303,20 +303,12 @@ fn parse_unmarked_flag_spec(input: &str) -> FlagSpec {
             return spec;
         }
 
-        // A short flag followed by one doubled letter (`-D -RR`) keeps it
-        // as written, as `-d -r` does. corpus/screen/4.09.01, S-296.
-        if is_doubled_letter_companion(&spec, rest) {
-            spec.value_name = Some(rest.trim_end().to_string());
-            spec.value_kind = ValueKind::Required;
-            spec.fully_consumed = true;
-            return spec;
-        }
-
         // Leftover text that itself parses as another flag spelling never
         // becomes a value (pod2html's `--quiet --noquiet --verbose
-        // --noverbose`): honest incompleteness over a guess. S-083.
+        // --noverbose`): honest incompleteness over a guess. A doubled
+        // letter after one short (`-D -RR`) is kept. S-083, S-296.
         if try_short(rest).is_some() || try_long(rest).is_some() {
-            spec.fully_consumed = false;
+            spec.fully_consumed = take_doubled_letter(&mut spec, rest);
             return spec;
         }
 
@@ -693,19 +685,21 @@ fn short_run_char_count(input: &str) -> Option<usize> {
     Some(rest[..run_end].chars().count())
 }
 
-/// True when `spec` is one short flag and `rest` is nothing but one
-/// letter doubled behind a dash (`-RR`).
-fn is_doubled_letter_companion(spec: &FlagSpec, rest: &str) -> bool {
-    if !matches!(spec.spellings.as_slice(), [s] if is_genuine_short(s)) {
-        return false;
-    }
-    let Some(run) = rest.trim_end().strip_prefix('-') else {
-        return false;
-    };
+/// Keep `rest` as `spec`'s text when `spec` is one short flag and `rest`
+/// is one letter doubled behind a dash (`-RR`), as `-d -r` keeps `-r`.
+/// True when it was kept. corpus/screen/4.09.01, S-296.
+fn take_doubled_letter(spec: &mut FlagSpec, rest: &str) -> bool {
+    let run = rest.trim_end().strip_prefix('-').unwrap_or_default();
     let mut chars = run.chars();
-    chars.next().is_some_and(|first| {
+    let doubled = chars.next().is_some_and(|first| {
         first.is_ascii_alphabetic() && run.len() > 1 && chars.all(|c| c == first)
-    })
+    });
+    let kept = doubled && matches!(spec.spellings.as_slice(), [s] if is_genuine_short(s));
+    if kept {
+        spec.value_name = Some(rest.trim_end().to_string());
+        spec.value_kind = ValueKind::Required;
+    }
+    kept
 }
 
 /// True when the text right after a whitespace-continued spelling is a

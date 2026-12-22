@@ -3260,10 +3260,8 @@ mod tests {
     /// is read (S-183), so `eqn`'s and `savelog`'s `file ...` land.
     #[test]
     fn a_non_clean_flag_earlier_group_refuses_the_whole_line() {
-        for line in [
-            "Usage: xfs_io [-adfinrRstVx] [-m mode] [-p prog] [[-c|-C] cmd]... file\n",
-            "usage: tool [-d xy] [-f font] file\n",
-        ] {
+        {
+            let line = "Usage: xfs_io [-adfinrRstVx] [-m mode] [-p prog] [[-c|-C] cmd]... file\n";
             let parsed = parse(line);
             assert!(
                 parsed.positionals.is_empty(),
@@ -3272,6 +3270,7 @@ mod tests {
             );
         }
         for line in [
+            "usage: tool [-d xy] [-f font] file\n",
             "usage: /usr/bin/eqn [-CNrR] [-d xy] [-f font] [file ...]\n",
             "usage: /usr/bin/fc-validate [-Vhv] [-i index] font-file...\n",
             "Usage: savelog [-m mode] [-q]\n   [-n] file ...\n",

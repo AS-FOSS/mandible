@@ -60,13 +60,12 @@ fn flag_group_body(group: &str) -> Option<&str> {
     body.starts_with('-').then_some(body)
 }
 
-/// `-c cipher`: a flag, then one value word holding lowercase letters and
-/// no capital.
+/// `-c cipher`: a flag, then a value named in lowercase. A brace list
+/// (`{c,java}`) names no placeholder and does not count.
 fn names_lowercase_value(body: &str) -> bool {
     let mut words = body.split_whitespace().skip(1);
     words.next().is_some_and(|v| {
-        !v.starts_with('-')
-            && v.chars().any(|c| c.is_ascii_lowercase())
+        v.starts_with(|c: char| c.is_ascii_lowercase() || c == '[')
             && !v.chars().any(|c| c.is_ascii_uppercase())
     })
 }
