@@ -26,7 +26,3 @@ must_draw = ["-D -RR Do whatever is needed to get a screen session."]
 [contract.must_describe]
 "-Logfile" = "Set logfile name."
 
-
-[xfail]
-broken = true
-reason = "[S-296] the `-D -RR` row draws `-D` and drops `-RR`"

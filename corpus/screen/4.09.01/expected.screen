@@ -13,7 +13,7 @@ Options
 -d -r          Detach the elsewhere running screen (and reattach here).
     -dmS name  Start as daemon: Screen session in detached mode.
 -D -r          Detach and logout remote (and reattach here).
--D             Do whatever is needed to get a screen session.
+-D -RR         Do whatever is needed to get a screen session.
 -e xy          Change command characters.
 -f             Flow control on, -fn = off, -fa = auto.
 -h lines       Set the size of the scrollback history buffer.

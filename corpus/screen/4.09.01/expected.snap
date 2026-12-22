@@ -69,6 +69,8 @@ flags:
     - help-text
 - spellings:
   - -D
+  value_name: -RR
+  value_kind: Required
   group: 'Options:'
   description: Do whatever is needed to get a screen session.
   provenance:

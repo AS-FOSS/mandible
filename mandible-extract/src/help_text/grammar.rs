@@ -303,6 +303,15 @@ fn parse_unmarked_flag_spec(input: &str) -> FlagSpec {
             return spec;
         }
 
+        // A short flag followed by one doubled letter (`-D -RR`) keeps it
+        // as written, as `-d -r` does. corpus/screen/4.09.01, S-296.
+        if is_doubled_letter_companion(&spec, rest) {
+            spec.value_name = Some(rest.trim_end().to_string());
+            spec.value_kind = ValueKind::Required;
+            spec.fully_consumed = true;
+            return spec;
+        }
+
         // Leftover text that itself parses as another flag spelling never
         // becomes a value (pod2html's `--quiet --noquiet --verbose
         // --noverbose`): honest incompleteness over a guess. S-083.
@@ -682,6 +691,21 @@ fn short_run_char_count(input: &str) -> Option<usize> {
         return None;
     }
     Some(rest[..run_end].chars().count())
+}
+
+/// True when `spec` is one short flag and `rest` is nothing but one
+/// letter doubled behind a dash (`-RR`).
+fn is_doubled_letter_companion(spec: &FlagSpec, rest: &str) -> bool {
+    if !matches!(spec.spellings.as_slice(), [s] if is_genuine_short(s)) {
+        return false;
+    }
+    let Some(run) = rest.trim_end().strip_prefix('-') else {
+        return false;
+    };
+    let mut chars = run.chars();
+    chars.next().is_some_and(|first| {
+        first.is_ascii_alphabetic() && run.len() > 1 && chars.all(|c| c == first)
+    })
 }
 
 /// True when the text right after a whitespace-continued spelling is a
@@ -3120,16 +3144,14 @@ mod tests {
     }
 
     /// screen's real `-D -RR`: rule (ii) refuses `-RR` as a second
-    /// spelling since it's not itself a one-letter short. S-083.
+    /// spelling since it's not itself a one-letter short. It is kept as
+    /// the text written after `-D`. S-083, S-296.
     #[test]
     fn a_doubled_short_flag_usage_note_is_not_read_as_a_second_spelling() {
         let spec = parse_flag_spec("-D -RR");
         assert_eq!(spec.spellings.len(), 1, "{:?}", spec.spellings);
         assert_eq!(spec.spellings[0].render(), "-D");
-        assert!(
-            !spec.fully_consumed,
-            "the unabsorbed `-RR` must be left honestly unconsumed"
-        );
+        assert_eq!(spec.value_name.as_deref(), Some("-RR"));
     }
 
     /// Rules (ii) and (iii) are each independently necessary — this

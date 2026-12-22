@@ -6413,3 +6413,12 @@ entry's `tools` field and nothing else. It does not get a new entry.
                                   Set input OSABI
 - tools: elfedit
 - handling: Fixed. A `|` list of five or more words, one of them lowercase, is the option's values, each as printed. A shorter list with a capitalised word (`all|unmanaged|Number`, `DIR|FILE`) stays a placeholder. Fixture: `corpus/elfedit/2.42`.
+
+### S-296: a doubled short flag written after a short flag
+
+- id: S-296
+- looks like: |
+      -D -RR        Do whatever is needed to get a screen session.
+- tools: screen
+- handling: Fixed. One short flag followed by one doubled letter keeps the second word as written, so the row reads `-D -RR`, the way `-d -r` does. Fixture: `corpus/screen/4.09.01`.
+
