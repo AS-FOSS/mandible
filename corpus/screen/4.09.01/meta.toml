@@ -24,6 +24,3 @@ must_contain_flags = ["-Logfile", "-wipe", "-dmS"]
 [contract.must_describe]
 "-Logfile" = "Set logfile name."
 
-[xfail]
-broken = true
-reason = "`-Logfile file Set logfile name.` draws `-Logfile` with no value: the placeholder `file` is dropped."

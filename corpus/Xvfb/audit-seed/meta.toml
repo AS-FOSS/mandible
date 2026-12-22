@@ -76,6 +76,3 @@ must_not_contain_flag_group_prefixes = ["use: X", "Enable/disable accessx", "ena
 "-extension" = ["Generic Event Extension", "MIT-SHM", "GLX"]
 "+extension" = ["Generic Event Extension", "MIT-SHM", "GLX"]
 
-[xfail]
-broken = true
-reason = "`-cc int` draws `-cc` with no value."
