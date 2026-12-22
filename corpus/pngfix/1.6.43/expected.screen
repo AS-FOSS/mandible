@@ -86,11 +86,14 @@ DESCRIPTION
   compressed chunk in which it is encountered. An integrity problem of the
   PNG stream caused by a bug in libpng which wrote an incorrect chunk length
   is also fixed. Chunk CRC errors are automatically fixed up.
+
   Setting one of the "OUTPUT" options causes the possibly modified file to
   be written to a new file.
+
   Notice that some PNG files with the zlib optimization problem can still be
   read by libpng under some circumstances. This program will still detect
   and, if requested, correct the error.
+
   The program will reliably process all files on the command line unless
   either an invalid argument causes the usage message (this message) to be
   produced or the program crashes.
