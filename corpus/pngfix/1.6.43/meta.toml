@@ -27,22 +27,9 @@ min_subcommands = 0
 # existing. --max's row is folded into --strip's description as a result,
 # and this contract records that honestly rather than asserting a flag the
 # parser cannot currently recover from this text.
-#
-# Also not this fixture's reason for existing, recorded honestly rather than
-# silently blessed: --prefix's expected.snap carries a fabricated `choices`
-# list (`and`, `stdfast`, `default`, `libpng`, `zlib`, `invalid`, `read`,
-# `write`) with no relation to --prefix at all. It is drawn from two
-# brace-lists many lines later, in the unrelated EXIT CODES section
-# ("{supfast,stdfast,default,maximum}", "{warning,libpng,zlib,invalid,read,
-# write,unexpected}") and misattributed to the nearest preceding flag. Not
-# the entry-row gate this fixture was captured for; no verdict_scope is set,
-# so no claim is made about description/choices accuracy here.
 must_contain_flags = ["--optimize", "--strip", "--quiet", "--errors", "--warnings", "--out", "--suffix", "--prefix"]
 must_describe_root = ["$8 file: The name of the file (this may contain spaces)."]
 
 [contract.must_not_attach_choices]
 "--prefix" = ["stdfast", "default", "libpng", "zlib", "invalid", "read", "write"]
 
-[xfail]
-broken = true
-reason = "a `{a,b,c}` run inside a later field list is read as the values of --prefix, and the field list is left out of the description"

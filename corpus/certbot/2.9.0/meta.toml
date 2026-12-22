@@ -17,6 +17,3 @@ expected_framework = "generic"
 min_subcommands = 12
 must_contain_flags = ["-d", "--standalone", "--webroot", "--agree-tos", "-m"]
 
-[xfail]
-broken = true
-reason = "[S-291] an option row inside a command section ends the command chain, so the rows of `manage certificates:` and `manage your account:` land in the description"

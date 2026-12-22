@@ -43,6 +43,7 @@ mod choice_list_rows;
 mod command_aliases;
 mod command_list_rows;
 mod command_row_column;
+mod command_sections;
 mod description_choices;
 mod emit;
 mod entry;
@@ -1367,16 +1368,17 @@ fn emit_command_table(inp: &BodyInput, h: &Heading, mut i: usize, st: &mut BodyS
             return i;
         }
         set_pending_bare_label(st, sole_label, lines, i);
-        let (seen, clean) = left_edge_footer::emit_choices_or_footer(
+        let ((seen, clean), next) = left_edge_footer::emit_choices_or_footer(
             heading,
             (heading_indent, h.heading_idx),
             lines,
-            &lines[block_start..end],
+            (block_start, end),
             entries,
             st.result,
         );
         st.total_entries += seen;
         st.clean_entries += clean;
+        i = next;
     }
     i
 }
@@ -1709,6 +1711,7 @@ fn emit_heading_block(
         );
         st.total_entries += seen;
         st.clean_entries += clean;
+        st.section.options_met(st.command_mode);
         st.command_mode = false;
         return i;
     }
@@ -1955,6 +1958,8 @@ struct BodyScan<'a> {
     /// at a nested table under its last row; the rows resuming at that
     /// indent keep the group. See docs/shapes.md S-188.
     resume_group: Option<(String, usize)>,
+    /// The command section being read. See docs/shapes.md S-291.
+    section: command_sections::CommandSection,
 }
 
 impl BodyScan<'_> {
@@ -2060,6 +2065,7 @@ fn scan_entries(
         command_group: None,
         pending_bare_label: None,
         resume_group: None,
+        section: Default::default(),
     };
     while i < lines.len() {
         let line = lines[i];
@@ -2123,6 +2129,7 @@ fn scan_entries(
             );
             st.total_entries += seen;
             st.clean_entries += clean;
+            st.section.options_met(st.command_mode);
             st.command_mode = false;
             continue;
         }
@@ -2228,7 +2235,12 @@ fn scan_entries(
         if !st.in_ignorable_section {
             root_prose::relocate_heading_sentence(lines, h.heading_idx, st.result);
         }
+        st.command_mode |= st.section.resumes(&h, lines, i);
+        let before = st.result.subcommands.len();
         i = emit_heading_block(inp, tool_name, &h, i, &mut st);
+        if st.result.subcommands.len() > before {
+            st.section.listed_commands(&h);
+        }
     }
     (st.total_entries, st.clean_entries)
 }

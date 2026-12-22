@@ -1,0 +1,64 @@
+=== certbot ===
+FLAGS (12) ─────────────────────────────────────────────────────────────────
+-d DOMAINS        Comma-separated list of domains to obtain a certificate
+                  for
+    --agree-tos   Agree to the ACME server's Subscriber Agreement
+-m EMAIL          Email address for important account notifications
+
+(the certbot apache plugin is not installed) ───────────────────────────────
+    --standalone  Run a standalone webserver for authentication
+
+(the certbot nginx plugin is not installed) ────────────────────────────────
+    --webroot     Place files in a server's webroot folder for
+                  authentication
+    --manual      Obtain certificates interactively, or using shell script
+
+Hooks ──────────────────────────────────────────────────────────────────────
+-n                Run non-interactively
+    --test-cert   Obtain a test certificate from a staging server
+    --dry-run     Test "renew" or "certonly" without saving any certificates
+
+More detailed help ─────────────────────────────────────────────────────────
+-h, --help [TOPIC] print this message, or detailed help on a topic; the
+                  available TOPICS are: all, automation, commands, paths,
+                  security, testing, or any of the subcommands or plugins
+                  (certonly, renew, install, register, nginx, apache,
+                  standalone, webroot, etc.)
+-h all            print a detailed help page including all topics
+    --version     print the version number
+
+=== certbot run ===
+(default) Obtain & install a certificate in your current webserver
+
+=== certbot certonly ===
+Obtain or renew a certificate, but do not install it
+
+=== certbot renew ===
+Renew all previously obtained certificates that are near
+
+=== certbot enhance ===
+Add security enhancements to your existing configuration
+
+=== certbot certificates ===
+Display information about certificates you have from Certbot
+
+=== certbot revoke ===
+Revoke a certificate (supply --cert-name or --cert-path)
+
+=== certbot delete ===
+Delete a certificate (supply --cert-name)
+
+=== certbot reconfigure ===
+Update a certificate's configuration (supply --cert-name)
+
+=== certbot register ===
+Create an ACME account
+
+=== certbot unregister ===
+Deactivate an ACME account
+
+=== certbot update_account ===
+Update an ACME account
+
+=== certbot show_account ===
+Display account details
