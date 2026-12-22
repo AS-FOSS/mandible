@@ -26,6 +26,3 @@ must_draw = ["-z#", "-Z<type>", "-S<strategy>"]
 "-Z" = ["gzip", "xz", "zstd", "none"]
 "--deb-format" = ["0.939000", "2.0"]
 
-[xfail]
-broken = true
-reason = "[S-156] `Allowed types:` and `Allowed values:` lists stay in the description instead of the values"
