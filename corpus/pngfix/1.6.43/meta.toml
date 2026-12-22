@@ -38,3 +38,11 @@ min_subcommands = 0
 # the entry-row gate this fixture was captured for; no verdict_scope is set,
 # so no claim is made about description/choices accuracy here.
 must_contain_flags = ["--optimize", "--strip", "--quiet", "--errors", "--warnings", "--out", "--suffix", "--prefix"]
+must_describe_root = ["$8 file: The name of the file (this may contain spaces)."]
+
+[contract.must_not_attach_choices]
+"--prefix" = ["stdfast", "default", "libpng", "zlib", "invalid", "read", "write"]
+
+[xfail]
+broken = true
+reason = "a `{a,b,c}` run inside a later field list is read as the values of --prefix, and the field list is left out of the description"
