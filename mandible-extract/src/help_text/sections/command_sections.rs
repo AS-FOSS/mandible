@@ -1,6 +1,6 @@
 //! A command section may hold option rows among its commands. Those rows end
 //! the command chain, so the next section beside it (`manage certificates:`)
-//! takes it up again. `docs/shapes.md` S-291, `corpus/certbot/2.9.0`.
+//! takes it up again. `docs/shapes.md` S-294, `corpus/certbot/2.9.0`.
 
 use super::*;
 

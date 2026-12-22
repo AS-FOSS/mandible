@@ -624,7 +624,7 @@ pub(super) fn emit_subcommands(
     let mut clean = 0usize;
     for (spec_text, mut desc_text) in entries {
         // `(default) run`: the mark is no part of the name; it opens the
-        // row's text. `corpus/certbot/2.9.0`, docs/shapes.md S-291.
+        // row's text. `corpus/certbot/2.9.0`, docs/shapes.md S-294.
         let mut spec_text = spec_text.trim();
         if let Some(name) = spec_text.strip_prefix("(default) ") {
             spec_text = name;

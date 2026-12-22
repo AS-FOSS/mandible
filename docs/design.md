@@ -3602,7 +3602,7 @@ name counts. A capitalised word makes the spec a placeholder, and no member
 count is required. A list of five or more words with one of them lowercase is
 the exception: its capitalised words are names (elfedit's `--input-osabi`).
 Docs/shapes.md
-S-253, S-292.
+S-253, S-295.
 
 **Small terminals answer three questions and nothing else (2026-10-22).**
 Every size-dependent behaviour answers one of SCREEN (do two panes fit),

@@ -6360,9 +6360,9 @@ entry's `tools` field and nothing else. It does not get a new entry.
 - handling: Fixed. When a short option's value is `NAME=X` and the long spelling on the same row is `--NAME=X` with the same `X`, the row has one value `X`, joined to the long spelling by `=`. The short spelling carries the keyword `NAME` (`Spelling::keyword`), so it is `-e decode-fds` and never a bare `-e`. The page draws `--decode-fds=SET` with `or -e decode-fds=SET` beneath it. Search finds the row by `-e` or by the keyword. `-p PID, --attach=PID` and `-E VAR=VAL, --env=VAR=VAL` are not this shape. Fixture: `corpus/strace/6.8`.
 - fleet: full-`PATH` sweep of 2311 tools, 2026-12-20: only strace changed, 14 rows (`-e` with `trace`, `signal`, `status`, `trace-fds`, `abbrev`, `verbose`, `raw`, `read`, `write`, `quiet`, `kvm`, `decode-fds`, `inject`, `fault`). No flag lost; each row now carries its keyword on the short spelling.
 
-### S-291: option rows inside a command section
+### S-294: option rows inside a command section
 
-- id: S-291
+- id: S-294
 - looks like: |
       obtain, install, and renew certificates:
           (default) run   Obtain & install a certificate in your current webserver
@@ -6374,9 +6374,9 @@ entry's `tools` field and nothing else. It does not get a new entry.
 - tools: certbot, letsencrypt
 - handling: Fixed. When option rows appear inside a command section headed `…:`, a later `…:` heading at the same indent whose rows are all described command names is a command section too. A `(default)` mark before a command name opens that command's text. Fixture: `corpus/certbot/2.9.0`.
 
-### S-292: a long value list with capitalised names
+### S-295: a long value list with capitalised names
 
-- id: S-292
+- id: S-295
 - looks like: |
       --input-osabi [none|HPUX|NetBSD|GNU|Linux|Solaris|AIX|Irix|FreeBSD|TRU64]
                                   Set input OSABI

@@ -22,8 +22,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - [S-290] strace's `-e NAME=X, --NAME=X` rows (`-e decode-fds=SET, --decode-fds=SET` and thirteen more) are one option with one value. The page draws `--decode-fds=SET` with `or -e decode-fds=SET` under it, and search finds it by `-e` or by the keyword.
 - [S-289] An operand defined over several lines (`IFADDR := PREFIX | ADDR peer PREFIX` and the two lines under it) keeps its whole text. `ip address` shows the `broadcast`, `anycast`, `label`, `scope` and `metric` parts.
 - [S-285] pngfix's `--prefix` no longer lists values taken from a later field list, and the page description keeps the whole `$1 chunk:` to `$8 file:` list.
-- [S-291] certbot and letsencrypt list `run` and the certificate and account commands, instead of showing them as description text.
-- [S-292] elfedit's `--input-osabi` and `--output-osabi` list their values.
+- [S-294] certbot and letsencrypt list `run` and the certificate and account commands, instead of showing them as description text.
+- [S-295] elfedit's `--input-osabi` and `--output-osabi` list their values.
 - [S-156] A list after `Allowed types:` or `Allowed values:` is the option's values. dpkg-deb's `-Z` and `--deb-format` list theirs.
 - `mandible --report` reads a version printed alone under a `VERSION:` heading.
 

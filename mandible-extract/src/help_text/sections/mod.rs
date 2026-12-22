@@ -1958,7 +1958,7 @@ struct BodyScan<'a> {
     /// at a nested table under its last row; the rows resuming at that
     /// indent keep the group. See docs/shapes.md S-188.
     resume_group: Option<(String, usize)>,
-    /// The command section being read. See docs/shapes.md S-291.
+    /// The command section being read. See docs/shapes.md S-294.
     section: command_sections::CommandSection,
 }
 

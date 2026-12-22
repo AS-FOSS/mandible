@@ -30,7 +30,7 @@ fn is_last_alternative(word: &str) -> bool {
 
 /// An enumeration of names as the tool spells them (`none|HPUX|…|AROS`):
 /// five words or more, one of them lowercase. A shorter list with a
-/// capitalised word (`all|unmanaged|Number`) holds a placeholder. S-292.
+/// capitalised word (`all|unmanaged|Number`) holds a placeholder. S-295.
 fn is_long_enumeration(members: &[&str]) -> bool {
     let word = |w: &&str| {
         w.starts_with(|c: char| c.is_ascii_alphanumeric())
