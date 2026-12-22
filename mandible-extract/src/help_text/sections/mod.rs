@@ -2232,15 +2232,7 @@ fn scan_entries(
             i = emit_flush_heading(lines, profile, &h, i, &mut st);
             continue;
         }
-        if !st.in_ignorable_section {
-            root_prose::relocate_heading_sentence(lines, h.heading_idx, st.result);
-        }
-        st.command_mode |= st.section.resumes(&h, lines, i);
-        let before = st.result.subcommands.len();
-        i = emit_heading_block(inp, tool_name, &h, i, &mut st);
-        if st.result.subcommands.len() > before {
-            st.section.listed_commands(&h);
-        }
+        i = command_sections::emit_indented_block(inp, tool_name, &h, i, &mut st);
     }
     (st.total_entries, st.clean_entries)
 }

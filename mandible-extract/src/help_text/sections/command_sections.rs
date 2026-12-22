@@ -42,6 +42,27 @@ impl CommandSection {
     }
 }
 
+/// [`emit_heading_block`] for a heading with rows beneath it, with the
+/// command section it may open, resume or close.
+pub(super) fn emit_indented_block(
+    inp: &BodyInput,
+    tool_name: Option<&str>,
+    heading: &Heading,
+    first_row: usize,
+    st: &mut BodyScan,
+) -> usize {
+    if !st.in_ignorable_section {
+        root_prose::relocate_heading_sentence(inp.lines, heading.heading_idx, st.result);
+    }
+    st.command_mode |= st.section.resumes(heading, inp.lines, first_row);
+    let before = st.result.subcommands.len();
+    let end = emit_heading_block(inp, tool_name, heading, first_row, st);
+    if st.result.subcommands.len() > before {
+        st.section.listed_commands(heading);
+    }
+    end
+}
+
 /// True when the block opening at `lines[at]`, up to a blank line, is two or
 /// more rows at one indent, each a command name and its text.
 fn all_described_commands(lines: &[&str], at: usize) -> bool {
