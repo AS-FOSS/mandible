@@ -1362,6 +1362,9 @@ fn try_value(input: &str) -> Option<(String, ValueKind, &str)> {
         if bracket_group_is_pure_flag_alternation(name) {
             return None;
         }
+        if let Some((value, after)) = spec_parts::bracket_prefix_word(name, s) {
+            return Some((value, ValueKind::Required, after));
+        }
         let mut combined = name.to_string();
         let mut current = name;
         let mut folded_any = false;

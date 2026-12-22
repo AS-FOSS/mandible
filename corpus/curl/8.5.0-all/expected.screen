@@ -164,12 +164,12 @@ FLAGS (258) ──────────────────────�
     --post301                  Do not switch to GET after following a 301
     --post302                  Do not switch to GET after following a 302
     --post303                  Do not switch to GET after following a 303
-    --preproxy [protocol://]   Use this proxy first
+    --preproxy [protocol://]host[:port] Use this proxy first
 -#, --progress-bar             Display transfer progress as a bar
     --proto <protocols>        Enable/disable PROTOCOLS
     --proto-default <protocol> Use PROTOCOL for any URL missing a scheme
     --proto-redir <protocols>  Enable/disable PROTOCOLS on redirect
--x, --proxy [protocol://]      Use this proxy
+-x, --proxy [protocol://]host[:port] Use this proxy
     --proxy-anyauth            Pick any proxy authentication method
     --proxy-basic              Use Basic authentication on the proxy
     --proxy-ca-native          Use CA certificates from the native OS for

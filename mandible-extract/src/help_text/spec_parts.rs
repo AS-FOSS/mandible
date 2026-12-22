@@ -125,6 +125,34 @@ pub(super) fn bracket_then_angle<'a>(
     })
 }
 
+/// A bracketed prefix that ends in its own separator, glued to the rest of
+/// the value (`[HOST/]OWNER/REPO`, `[USER@]HOST`): one required value, as
+/// written. `head` is the bracket's content, `s` the text after `]`. S-291,
+/// corpus/gh-pr-list/2.45.0.
+pub(super) fn bracket_prefix_word<'a>(head: &str, s: &'a str) -> Option<(String, &'a str)> {
+    if !head.ends_with(['/', '@', ':', '=']) || !s.starts_with(|c: char| c.is_ascii_alphanumeric())
+    {
+        return None;
+    }
+    let end = word_end(s);
+    Some((format!("[{head}]{}", &s[..end]), &s[end..]))
+}
+
+/// Where a value word ends: whitespace, `,`, `|` or an unopened `]`, with
+/// its own bracket groups kept (`host[:port]`).
+fn word_end(s: &str) -> usize {
+    let mut depth = 0usize;
+    for (i, c) in s.char_indices() {
+        match c {
+            '[' => depth += 1,
+            ']' if depth > 0 => depth -= 1,
+            ' ' | '\t' | ',' | '|' | ']' if depth == 0 => return i,
+            _ => {}
+        }
+    }
+    s.len()
+}
+
 /// One plain flag name at the front of `input` (`-9`, `-11`, `--fast`):
 /// dashes, then letters, digits, `_` or `-`, ending at whitespace, a comma,
 /// a dot or the end of the text.

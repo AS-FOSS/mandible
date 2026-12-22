@@ -105,9 +105,8 @@ Commit message options ───────────────────
 -c, --[no-]reedit-message <commit> reuse and edit message from specified
                             commit
 -C, --[no-]reuse-message <commit> reuse message from specified commit
-    --[no-]fixup {…}        use autosquash formatted message to fixup or
-                            amend/reword specified commit
-                              values: amend, reword
+    --[no-]fixup [(amend|reword):]commit use autosquash formatted message to
+                            fixup or amend/reword specified commit
     --[no-]squash <commit>  use autosquash formatted message to squash
                             specified commit
     --[no-]reset-author     the commit is authored by me now (used with
