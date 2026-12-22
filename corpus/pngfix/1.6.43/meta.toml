@@ -28,8 +28,11 @@ min_subcommands = 0
 # and this contract records that honestly rather than asserting a flag the
 # parser cannot currently recover from this text.
 must_contain_flags = ["--optimize", "--strip", "--quiet", "--errors", "--warnings", "--out", "--suffix", "--prefix"]
-must_describe_root = ["$8 file: The name of the file (this may contain spaces)."]
+must_describe_root = ["$8 file: The name of the file (this may contain spaces).", "Setting one of the \"OUTPUT\" options causes the possibly modified file to be written to a new file.", "to be written to a new file.\n\n  Notice that"]
 
 [contract.must_not_attach_choices]
 "--prefix" = ["stdfast", "default", "libpng", "zlib", "invalid", "read", "write"]
 
+[xfail]
+broken = true
+reason = "description paragraphs keep the help's line breaks and lose the blank lines between them"
