@@ -6366,9 +6366,9 @@ entry's `tools` field and nothing else. It does not get a new entry.
       -R, --repo [HOST/]OWNER/REPO
       -x, --proxy [protocol://]host[:port]
       --fixup [(amend|reword):]commit
-- tools: gh, curl, git
+- tools: gh, curl, git, ssh, slogin
 - handling: Fixed. A bracket group ending in `/`, `@`, `:` or `=`, with a letter or digit right after it, is the start of one required value, kept as written up to the next space, `,` or `|` outside brackets. Fixtures: `corpus/gh-pr-list/2.45.0`, `corpus/curl/8.5.0-all`, `corpus/git/2.43.0-operands`.
-- fleet: not measured
+- fleet: full-`PATH` sweep of 2311 tools, root pages: curl (`--proxy`, `--preproxy`), ssh and slogin (`-D [bind_address:]port`) changed. gh subcommand pages with `--repo` changed too.
 
 ### S-292: a short spelling with a comma, a wide gap, then the long spelling
 
@@ -6377,7 +6377,7 @@ entry's `tools` field and nothing else. It does not get a new entry.
       -m,                              --memdisk=FILE         embed FILE as a memdisk image
 - tools: grub-mkimage
 - handling: Fixed. The comma joins the two cells into one alias run, however wide the gap between them. Fixture: `corpus/grub-mkimage/2.12`.
-- fleet: not measured
+- fleet: same sweep: only grub-mkimage changed.
 
 ### S-293: a flush-left line inside a row's description
 
@@ -6388,4 +6388,4 @@ entry's `tools` field and nothing else. It does not get a new entry.
                                  any prefix supplied previously
 - tools: grub-mkimage
 - handling: Fixed. In an indented option table, a line at the left margin with no blank line before it is part of the row above when the next line resumes at a description column the table already uses. A line ending in `:`, opening with a dash or holding a column gap ends the table as before. Fixture: `corpus/grub-mkimage/2.12`.
-- fleet: not measured
+- fleet: same sweep: only grub-mkimage changed.
