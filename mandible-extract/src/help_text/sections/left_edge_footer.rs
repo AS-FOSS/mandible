@@ -35,21 +35,8 @@ pub(super) fn emit_choices_or_footer(
         return (counts, end);
     }
     last.choices.truncate(before);
-    let rows: Vec<&str> = lines[start..end]
-        .iter()
-        .copied()
-        .filter(|l| !l.trim().is_empty())
-        .collect();
-    let floor = rows
-        .iter()
-        .map(|l| leading_whitespace(l))
-        .min()
-        .unwrap_or(0);
-    let body: Vec<String> = rows
-        .iter()
-        .map(|l| format!("  {}", l.get(floor..).unwrap_or(l).trim_end()))
-        .collect();
-    let mut text = format!("{}\n{}", heading.trim(), body.join("\n"));
+    let body = indented_block(&lines[start..end]);
+    let mut text = format!("{}\n{body}", heading.trim());
     let until = numbered_field_list_end(lines, end).unwrap_or(end);
     if until > end {
         let list = lines[end..until].join("\n");
@@ -60,6 +47,24 @@ pub(super) fn emit_choices_or_footer(
         None => text,
     });
     (counts, until)
+}
+
+/// `block` moved two columns in from the left margin, its blank lines kept.
+pub(super) fn indented_block(block: &[&str]) -> String {
+    let floor = block
+        .iter()
+        .filter(|l| !l.trim().is_empty())
+        .map(|l| leading_whitespace(l))
+        .min()
+        .unwrap_or(0);
+    let rows: Vec<String> = block
+        .iter()
+        .map(|l| match l.get(floor..).unwrap_or_default().trim_end() {
+            "" => String::new(),
+            row => format!("  {row}"),
+        })
+        .collect();
+    rows.join("\n").trim_matches('\n').to_string()
 }
 
 /// The end of a `$1 label:` … list opening at `lines[at]`, after a blank

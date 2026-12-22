@@ -10,6 +10,9 @@
 use serde::{Deserialize, Serialize};
 use std::fmt;
 
+mod reflow;
+use reflow::reflow_structured;
+
 /// Hard cap on sanitized text length, in `char`s. Applied after all other
 /// normalization. Generous enough for any legitimate flag description or
 /// man page section, small enough that a pathological multi-megabyte string
@@ -430,124 +433,6 @@ fn normalize_newlines(input: &str) -> String {
     out
 }
 
-/// How far a preserved structural line may be indented, in columns,
-/// relative to its own paragraph.
-///
-/// The relative indent is what carries "this row sits under that one", and
-/// a couple of levels of it is all any `--help` text expresses. The number
-/// is a bound on the damage a pathological source can do, not a style
-/// choice: a tool that documents a description inside a 30-column table
-/// would otherwise hand the detail pane a 30-column indent to honour, and
-/// at the pane's real width (41 columns in a 90-column terminal, spec
-/// §9.3) that leaves a description no room to be read in. Deeper source
-/// indentation is clamped to this, so nesting still reads as nesting and
-/// the prose keeps its width.
-const MAX_STRUCTURAL_INDENT: usize = 8;
-
-/// Reflow each paragraph, keeping the structure its author marked and
-/// unwrapping everything else (spec §4.1's prose tier).
-///
-/// A `--help` description is two kinds of text at once, and the previous
-/// pass only modelled one of them. Prose is hard-wrapped to whatever width
-/// the tool's author happened to write for; the pane re-wraps it to its
-/// own width, so those breaks are noise and joining them is what stops a
-/// re-wrap from coming out ragged. But a bullet list, an indented block,
-/// and an example invocation are deliberate: `grep --help`'s
-///
-/// ```text
-/// Search for PATTERNS in each FILE.
-/// Example: grep -i 'hello world' menu.h main.c
-/// PATTERNS can contain multiple patterns separated by newlines.
-/// ```
-///
-/// has all three lines at column 0 with no blank line anywhere, so a pass
-/// that reads structure out of leading whitespace alone saw one paragraph
-/// and rendered `Example: grep -i 'hello world' menu.h main.c PATTERNS can
-/// contain multiple patterns...` — the example smeared into the sentence
-/// after it.
-///
-/// So structure is recognized per line, against the paragraph it sits in:
-///
-/// - **Deeper than its paragraph's base indent.** The base is the smallest
-///   indentation any line in the paragraph has, so a *uniformly* indented
-///   block is ordinary prose (it reflows, which the old leading-whitespace
-///   test would not let it do) and only a line that is indented *within*
-///   its block counts as structure.
-/// - **A list row** ([`is_list_row`]): `- `, `* `, `+ `, `• `, `1. `, `1) `.
-/// - **An example invocation** ([`is_example_row`]): an `Example:`/`e.g.`
-///   label followed by command-shaped text.
-///
-/// A structural line keeps its own break and its indentation relative to
-/// the paragraph's base (clamped to [`MAX_STRUCTURAL_INDENT`]); the line
-/// after one starts fresh rather than joining onto it. Everything else
-/// joins to the flowing line above it with a single space. Paragraph
-/// breaks (`\n\n`) survive, runs of blank lines collapse to one break, and
-/// each logical line has its internal whitespace collapsed and its ends
-/// trimmed — which is why this pass subsumes the separate collapse/trim
-/// passes it replaced: doing them globally would erase the very
-/// indentation it just decided to keep.
-fn reflow_structured(input: &str) -> String {
-    let mut paragraphs: Vec<String> = Vec::new();
-    let mut current: Vec<&str> = Vec::new();
-    for line in input.split('\n') {
-        if line.trim().is_empty() {
-            if !current.is_empty() {
-                paragraphs.push(reflow_paragraph(&current));
-                current.clear();
-            }
-            continue;
-        }
-        current.push(line);
-    }
-    if !current.is_empty() {
-        paragraphs.push(reflow_paragraph(&current));
-    }
-    paragraphs.retain(|p| !p.is_empty());
-    paragraphs.join("\n\n")
-}
-
-/// [`reflow_structured`] for one paragraph's worth of non-blank lines.
-fn reflow_paragraph(lines: &[&str]) -> String {
-    let base = lines
-        .iter()
-        .map(|l| leading_spaces(l))
-        .min()
-        .unwrap_or_default();
-
-    // Each entry is one logical line: its indent relative to `base`, and
-    // its whitespace-collapsed content.
-    let mut logical: Vec<(usize, String)> = Vec::new();
-    let mut prev_flows = false;
-    for line in lines {
-        let content = collapse_spaces(line.trim());
-        if content.is_empty() {
-            continue;
-        }
-        let relative = leading_spaces(line).saturating_sub(base);
-        let structural = relative > 0 || is_list_row(&content) || is_example_row(&content);
-        if !structural && prev_flows {
-            if let Some((_, last)) = logical.last_mut() {
-                last.push(' ');
-                last.push_str(&content);
-            }
-        } else {
-            let indent = if structural {
-                relative.min(MAX_STRUCTURAL_INDENT)
-            } else {
-                0
-            };
-            logical.push((indent, content));
-        }
-        prev_flows = !structural;
-    }
-
-    logical
-        .into_iter()
-        .map(|(indent, content)| format!("{}{content}", " ".repeat(indent)))
-        .collect::<Vec<_>>()
-        .join("\n")
-}
-
 /// Leading space count. Tabs are already expanded to spaces by this point
 /// in the pipeline, so a column count and a space count are the same
 /// number.
@@ -571,25 +456,6 @@ fn collapse_spaces(line: &str) -> String {
         out.push(c);
     }
     out
-}
-
-/// A list row: a bullet (`- `, `* `, `+ `, `• `) or an enumerator
-/// (`1. `, `1) `). Shape only — the marker and the space after it, never a
-/// word.
-fn is_list_row(line: &str) -> bool {
-    for marker in ["- ", "* ", "+ ", "\u{2022} "] {
-        if line.starts_with(marker) {
-            return true;
-        }
-    }
-    for sep in [". ", ") "] {
-        if let Some(at) = line.find(sep) {
-            if at > 0 && line.as_bytes()[..at].iter().all(|b| b.is_ascii_digit()) {
-                return true;
-            }
-        }
-    }
-    false
 }
 
 /// An example row: a label (`Example:`, `Examples:`, `e.g.`, `eg:`, `For

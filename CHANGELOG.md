@@ -32,6 +32,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - [S-295] elfedit's `--input-osabi` and `--output-osabi` list their values.
 - [S-156] A list after `Allowed types:` or `Allowed values:` is the option's values. dpkg-deb's `-Z` and `--deb-format` list theirs.
 - `mandible --report` reads a version printed alone under a `VERSION:` heading.
+- [S-300] A description paragraph flows as one and wraps at the pane, instead of keeping the help's line breaks, and the blank lines between paragraphs are kept. Lists, table rows and indented examples stay as printed.
 
 ## [0.9.2] - 2026-12-19
 

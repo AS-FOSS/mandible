@@ -32,7 +32,3 @@ must_describe_root = ["$8 file: The name of the file (this may contain spaces)."
 
 [contract.must_not_attach_choices]
 "--prefix" = ["stdfast", "default", "libpng", "zlib", "invalid", "read", "write"]
-
-[xfail]
-broken = true
-reason = "description paragraphs keep the help's line breaks and lose the blank lines between them"

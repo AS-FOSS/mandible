@@ -9,8 +9,8 @@ DESCRIPTION
   not output and the program just returns an exit code and prints a summary.
   With the --quiet (-q) option the summaries are suppressed too and the
   program only outputs unexpected errors (internal errors and file open
-  errors).
-  Various known problems in PNG files are fixed while the file is being read
+  errors). Various known problems in PNG files are fixed while the file is
+  being read The exit code says what problems were fixed. In particular the
 …
                                                ↓ full description at the end
 USAGE ──────────────────────────────────────────────────────────────────────
@@ -78,10 +78,12 @@ DESCRIPTION
   not output and the program just returns an exit code and prints a summary.
   With the --quiet (-q) option the summaries are suppressed too and the
   program only outputs unexpected errors (internal errors and file open
-  errors).
-  Various known problems in PNG files are fixed while the file is being read
-  The exit code says what problems were fixed. In particular the zlib error:
+  errors). Various known problems in PNG files are fixed while the file is
+  being read The exit code says what problems were fixed. In particular the
+  zlib error:
+
         "invalid distance too far back"
+
   caused by an incorrect optimization of a zlib stream is fixed in any
   compressed chunk in which it is encountered. An integrity problem of the
   PNG stream caused by a bug in libpng which wrote an incorrect chunk length
@@ -97,15 +99,20 @@ DESCRIPTION
   The program will reliably process all files on the command line unless
   either an invalid argument causes the usage message (this message) to be
   produced or the program crashes.
+
   The summary lines describe issues encountered with the zlib compressed
   stream of a chunk. They have the following format, which is SUBJECT TO
   CHANGE in the future:
+
      chunk reason comp-level p1 p2 p3 p4 file
+
   p1 through p4 vary according to the 'reason'. There are always 8 space
   separated fields. Reasons specific formats are:
+
      chunk ERR status code read-errno write-errno message file
      chunk SKP comp-level file-bits zlib-rc compressed message file
      chunk ??? comp-level file-bits ok-bits compressed uncompress file
+
   The various fields are
 
 $1 chunk: The chunk type of a chunk in the file or 'HEAD' if a problem

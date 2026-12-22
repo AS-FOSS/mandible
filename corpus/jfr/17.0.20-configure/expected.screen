@@ -2,9 +2,9 @@
 DESCRIPTION · preview ──────────────────────────────────────────────────────
 Configures a .jfc file
 
-option=value The option value to modify. For available options,
+  option=value The option value to modify. For available options,
         see listed input files below.
-event-setting=value The event setting value to modify. Use the form:
+  event-setting=value The event setting value to modify. Use the form:
         <event-name>#<setting-name>=<value>
         To add a new event setting, prefix the event name
         with '+'.
@@ -47,9 +47,9 @@ jfr configure --input none +Hello#enabled=true --output minimal.jfc
 DESCRIPTION ────────────────────────────────────────────────────────────────
 Configures a .jfc file
 
-option=value The option value to modify. For available options,
+  option=value The option value to modify. For available options,
         see listed input files below.
-event-setting=value The event setting value to modify. Use the form:
+  event-setting=value The event setting value to modify. Use the form:
         <event-name>#<setting-name>=<value>
         To add a new event setting, prefix the event name
         with '+'.
