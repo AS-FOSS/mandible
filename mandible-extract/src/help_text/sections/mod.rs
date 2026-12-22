@@ -97,6 +97,7 @@ mod usage_command_table;
 mod usage_flag_alternation;
 mod usage_flag_forms;
 mod usage_form_prose;
+mod usage_lowercase_operands;
 mod usage_numbered_caps;
 mod usage_optional_word;
 mod usage_or_form;
@@ -1047,7 +1048,12 @@ fn finish_positional_recovery(
     };
     let cleaned = usage_tab_table::positional_lines(usage_lines);
     let lines = cleaned.as_deref().unwrap_or(usage_lines);
-    extract_positionals_inner(lines, primary_lines, unlabelled_single_line, false)
+    let found =
+        extract_positionals_inner(lines, primary_lines.clone(), unlabelled_single_line, false);
+    if !found.is_empty() || labelled_usage_start.is_none() {
+        return found;
+    }
+    usage_lowercase_operands::lowercase_operands(lines, &primary_lines)
 }
 
 /// The leading prose before the usage block, as the node description.

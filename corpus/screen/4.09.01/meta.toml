@@ -25,4 +25,3 @@ must_draw = ["-D -RR Do whatever is needed to get a screen session."]
 
 [contract.must_describe]
 "-Logfile" = "Set logfile name."
-

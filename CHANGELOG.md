@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- [S-297] Operands a usage line writes in lowercase after its options are listed as positionals. ssh shows `destination`, `command` and `argument...`, and scp shows `source...` and `target`.
 - [S-296] screen's `-D -RR` row shows `-RR` instead of dropping it.
 - [S-283] strace's doubled-letter options (`-tt`, `-ttt`, `-DD`, `-DDD`, `-qq`, `-qqq`, `-xx`, `-yy`, `-ff`) are their own spellings with the long option's value, instead of a single letter with an invented value. Maven's `-ff` is read the same way.
 - [S-282] strace's `-e inject` and `-e trace` are one option each, with both spellings, the whole value and the text, instead of two rows.

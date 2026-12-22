@@ -1,0 +1,161 @@
+name: scp
+usage:
+- 'usage: scp [-346ABCOpqRrsTv] [-c cipher] [-D sftp_server_path] [-F ssh_config] [-i identity_file] [-J destination] [-l limit] [-o ssh_option] [-P port] [-S program] [-X sftp_option] source ... target'
+positionals:
+- name: source
+  required: true
+  variadic: true
+  provenance:
+    sources:
+    - help-text
+- name: target
+  required: true
+  provenance:
+    sources:
+    - help-text
+flags:
+- spellings:
+  - '-3'
+  provenance:
+    sources:
+    - help-text-synopsis
+- spellings:
+  - '-4'
+  provenance:
+    sources:
+    - help-text-synopsis
+- spellings:
+  - '-6'
+  provenance:
+    sources:
+    - help-text-synopsis
+- spellings:
+  - -A
+  provenance:
+    sources:
+    - help-text-synopsis
+- spellings:
+  - -B
+  provenance:
+    sources:
+    - help-text-synopsis
+- spellings:
+  - -C
+  provenance:
+    sources:
+    - help-text-synopsis
+- spellings:
+  - -O
+  provenance:
+    sources:
+    - help-text-synopsis
+- spellings:
+  - -p
+  provenance:
+    sources:
+    - help-text-synopsis
+- spellings:
+  - -q
+  provenance:
+    sources:
+    - help-text-synopsis
+- spellings:
+  - -R
+  provenance:
+    sources:
+    - help-text-synopsis
+- spellings:
+  - -r
+  provenance:
+    sources:
+    - help-text-synopsis
+- spellings:
+  - -s
+  provenance:
+    sources:
+    - help-text-synopsis
+- spellings:
+  - -T
+  provenance:
+    sources:
+    - help-text-synopsis
+- spellings:
+  - -v
+  provenance:
+    sources:
+    - help-text-synopsis
+- spellings:
+  - -c
+  value_name: cipher
+  value_kind: Required
+  provenance:
+    sources:
+    - help-text-synopsis
+- spellings:
+  - -D
+  value_name: sftp_server_path
+  value_kind: Required
+  provenance:
+    sources:
+    - help-text-synopsis
+- spellings:
+  - -F
+  value_name: ssh_config
+  value_kind: Required
+  provenance:
+    sources:
+    - help-text-synopsis
+- spellings:
+  - -i
+  value_name: identity_file
+  value_kind: Required
+  provenance:
+    sources:
+    - help-text-synopsis
+- spellings:
+  - -J
+  value_name: destination
+  value_kind: Required
+  provenance:
+    sources:
+    - help-text-synopsis
+- spellings:
+  - -l
+  value_name: limit
+  value_kind: Required
+  provenance:
+    sources:
+    - help-text-synopsis
+- spellings:
+  - -o
+  value_name: ssh_option
+  value_kind: Required
+  provenance:
+    sources:
+    - help-text-synopsis
+- spellings:
+  - -P
+  value_name: port
+  value_kind: Required
+  provenance:
+    sources:
+    - help-text-synopsis
+- spellings:
+  - -S
+  value_name: program
+  value_kind: Required
+  provenance:
+    sources:
+    - help-text-synopsis
+- spellings:
+  - -X
+  value_name: sftp_option
+  value_kind: Required
+  provenance:
+    sources:
+    - help-text-synopsis
+provenance:
+  sources:
+  - help-text
+  confidence: 0.5
+children_filled: true

@@ -6422,3 +6422,12 @@ entry's `tools` field and nothing else. It does not get a new entry.
 - tools: screen
 - handling: Fixed. One short flag followed by one doubled letter keeps the second word as written, so the row reads `-D -RR`, the way `-d -r` does. Fixture: `corpus/screen/4.09.01`.
 
+### S-297: lowercase operands after the flag groups
+
+- id: S-297
+- looks like: |
+      usage: scp [-346ABCOpqRrsTv] [-c cipher] [-D sftp_server_path] ... source ... target
+- tools: ssh, slogin, scp, sftp, e2fsck, mke2fs, tune2fs, badblocks, host, xfs_metadump, makedeltarpm, tic, crontab, zipcloak
+- handling: Fixed. When a labelled synopsis holds no other operand, every word ahead of the tail is a `[-...]` group and one group names its value in lowercase, the trailing lowercase words are positionals. A word or bracket of another kind in the tail, or a first word such as `command`, leaves the line unread. Fixtures: `corpus/ssh/9.6p1`, `corpus/scp/9.6p1`.
+- fleet: 32 tools gain positionals on a full-PATH sweep, zero flags, subcommands or positionals lost, 2026-12-23
+

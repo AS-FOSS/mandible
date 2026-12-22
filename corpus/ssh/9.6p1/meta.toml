@@ -19,7 +19,3 @@ expected_framework = "generic"
 min_status = "verbatim"
 must_contain_positionals = ["destination", "command", "argument..."]
 must_not_contain_positionals = ["bind_interface", "host", "port"]
-
-[xfail]
-broken = true
-reason = "[S-297] the lowercase operands at the end of the synopsis are not read"
