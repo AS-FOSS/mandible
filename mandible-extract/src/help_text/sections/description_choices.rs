@@ -42,9 +42,10 @@ fn is_member(token: &str) -> bool {
         && chars.all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || "_.+-".contains(c))
 }
 
-/// One list member, with the `(default)` mark it may carry as its text.
-fn member(item: &str) -> Option<Choice> {
-    let (name, mark) = match item.strip_suffix(" (default)") {
+/// One list member. Where `marks` holds (after `allowed <word>:`), a
+/// `(default)` mark it carries is its text.
+fn member(item: &str, marks: bool) -> Option<Choice> {
+    let (name, mark) = match item.strip_suffix(" (default)").filter(|_| marks) {
         Some(name) => (name.trim_end(), Some("(default)")),
         None => (item, None),
     };
@@ -63,9 +64,11 @@ fn split_tail(desc: &str) -> Option<(String, Vec<Choice>)> {
     let lower = desc.to_ascii_lowercase();
     let (start, end, min) = last_label(&lower)?;
     let tail = desc[end..].trim().trim_end_matches('.');
+    // Only `allowed <word>:` asks for fewer members.
+    let marks = min < MIN_MEMBERS;
     let members: Vec<Choice> = tail
         .split(',')
-        .map(|item| member(item.trim()))
+        .map(|item| member(item.trim(), marks))
         .collect::<Option<_>>()?;
     if members.len() < min {
         return None;

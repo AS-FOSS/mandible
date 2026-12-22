@@ -3435,8 +3435,8 @@ entry's `tools` field and nothing else. It does not get a new entry.
   `one of:`) of comma-separated literal values becomes that flag's `choices`, with the
   label and list leaving the description. Gated hard: the label must be the
   last such label in the description, every member after it must match
-  `^[a-z0-9][a-z0-9_.+-]*$` (a member may carry `(default)`, which becomes its
-  text), there must be at least three members (two after `allowed <word>:`), the run
+  `^[a-z0-9][a-z0-9_.+-]*$` there must be at least three members (two after `allowed <word>:`, where
+  a member may carry `(default)`, which becomes its text), the run
   must reach the end of the description (a final full stop is allowed), and
   the flag must have no choices yet. Fixture: `corpus/grub-mkimage/2.12`.
 - fleet: 5 tools move on the PATH sweep subset, zero losses. 2026-10-05.
