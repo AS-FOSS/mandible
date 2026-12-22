@@ -2641,7 +2641,7 @@ fn parse_body(
     // each asks the same glued-and-delimited question per flag. See
     // [`GluedTokenIndex`].
     let glued_tokens = GluedTokenIndex::new(raw);
-    repair_repeated_character_flags(&mut result.flags, &glued_tokens);
+    repair_repeated_character_flags(&mut result.flags, &glued_tokens, raw);
     // The single-dash long-option repair, ordered after the
     // repeated-character pass: that pass consumes `-vv` and friends, so
     // by the time this one runs the repeated-character family is already

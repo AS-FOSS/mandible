@@ -763,6 +763,35 @@ pub(super) fn trailing_choice_list(content: &str) -> Vec<String> {
     Vec::new()
 }
 
+/// A flush-left line inside a row's description (`Implies ... and
+/// overrides`): no blank line either side of it, and the next line resumes
+/// at a description column the block already uses. S-293,
+/// corpus/grub-mkimage/2.12.
+fn flush_line_inside_description(rows: &[FlagsBlockRow<'_>], lines: &[&str], at: usize) -> bool {
+    let line = lines[at];
+    let trimmed = line.trim();
+    if leading_whitespace(line) > 0
+        || trimmed.starts_with('-')
+        || trimmed.ends_with(':')
+        || find_multi_space_gap(trimmed).is_some()
+        || lines[at - 1].trim().is_empty()
+    {
+        return false;
+    }
+    let Some(next) = lines.get(at + 1).filter(|l| !l.trim().is_empty()) else {
+        return false;
+    };
+    let column = leading_whitespace(next);
+    !looks_like_flag_start(next.trim_start())
+        && rows.iter().any(|row| match row {
+            FlagsBlockRow::Entry(l) => find_multi_space_gap(l.trim_start()).is_some_and(|gap| {
+                let text = l.trim_start()[gap..].trim_start();
+                l.chars().count() - text.chars().count() == column
+            }),
+            _ => false,
+        })
+}
+
 /// `scan_flags_block`'s own return: the next line index, the recovered
 /// entries, whether the block is `packed` (S-047), the argfile row if
 /// present (S-021), and two `entries`-length parallel flag vectors
@@ -901,7 +930,10 @@ fn collect_flags_block_rows<'a>(
             continue;
         }
 
-        let is_continuation = !rows.is_empty() && min_entry_indent.is_some_and(|m| indent > m);
+        let is_continuation = !rows.is_empty()
+            && min_entry_indent.is_some_and(|m| {
+                indent > m || (m > 0 && flush_line_inside_description(&rows, lines, i))
+            });
         if is_continuation {
             let entry_has_own_description =
                 current_entry_line.is_some_and(entry_row_carries_own_description);
@@ -1075,13 +1107,14 @@ pub(super) fn scan_flags_block(
                         let gap = multi_column
                             .then(|| find_column_block_value_gap(line))
                             .flatten();
+                        let pair = super::spelling::split_comma_gap_pair(line);
                         let (s, d) = match gap {
                             Some(g) => {
                                 let (s, d) = split_at_column(line, Some(g));
                                 (s.to_string(), d)
                             }
-                            None => desc_col
-                                .and_then(|c| split_at_block_column(line, c))
+                            None => pair
+                                .or_else(|| desc_col.and_then(|c| split_at_block_column(line, c)))
                                 .or_else(|| super::one_space_row::split_row(line))
                                 .unwrap_or_else(|| split_entry(line, long_first)),
                         };
@@ -2192,7 +2225,7 @@ Options:
         // The flag's own description shrinks to what actually belongs to
         // it — the constants are gone, not merely duplicated.
         let desc = flags.description.as_ref().map_or("", |t| t.as_str());
-        assert_eq!(flags.value_name.as_deref(), Some("flags"));
+        assert_eq!(flags.value_name.as_deref(), Some("<flags>"));
         assert!(
             desc.contains("(default 0)") && !desc.contains("ED.VAS....."),
             "the flag's own default text must survive, the capability column must not: {desc:?}"

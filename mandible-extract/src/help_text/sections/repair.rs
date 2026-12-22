@@ -27,7 +27,11 @@ use super::*;
 pub(super) fn repair_repeated_character_flags(
     flags: &mut [Entity],
     glued_tokens: &GluedTokenIndex<'_>,
+    raw: &str,
 ) {
+    let lines: Vec<&str> = raw.lines().collect();
+    let table = single_dash_long_table(&lines);
+    let leading = LeadingTokenIndex::new(&lines);
     let booleans: Vec<char> = flags
         .iter()
         .filter(|f| f.value_kind == ValueKind::None)
@@ -54,8 +58,12 @@ pub(super) fn repair_repeated_character_flags(
         // Whole run becomes one single-dash long spelling; name held
         // bare, `Dashes::Single` puts the dash on at display time.
         flag.spellings = vec![Spelling::single_dash(&token[1..])];
-        flag.value_name = None;
-        flag.value_kind = ValueKind::None;
+        // A table row's own spaced value (`-cc int`) is this flag's.
+        let spaced = (table && is_table_leading_token(&lines, &leading, &token))
+            .then(|| spaced_bare_word_value(&lines, &own_rows(&lines, &leading, &token, flag)))
+            .flatten();
+        flag.value_kind = spaced.as_ref().map_or(ValueKind::None, |v| v.1);
+        flag.value_name = spaced.map(|v| v.0);
     }
 }
 
@@ -327,6 +335,9 @@ pub(super) fn repair_single_dash_long_options(
                         )
                     })
                     .flatten()
+            })
+            .or_else(|| {
+                one_space_sentence_value(&lines, &own_rows(&lines, &leading, &name_token, flag))
             });
         if !table_row && !uniformly_lowercase && spaced_value.is_none() {
             continue;
@@ -1010,6 +1021,21 @@ fn spaced_bare_word_value(lines: &[&str], rows: &[usize]) -> Option<(String, Val
             .chars()
             .next()
             .is_some_and(|c| c.is_ascii_alphanumeric())
+            .then(|| (value.to_string(), ValueKind::Required))
+    })
+}
+
+/// A lowercase value and then a capitalised sentence one space on
+/// (`-Logfile file Set logfile name.`), in or outside a table. See
+/// docs/shapes.md S-262 and corpus/screen/4.09.01.
+fn one_space_sentence_value(lines: &[&str], rows: &[usize]) -> Option<(String, ValueKind)> {
+    let name_token = rows.first().map(|&i| leading_word_token(lines[i]))?;
+    let lower = |w: &str| !w.is_empty() && w.chars().all(|c| c.is_ascii_lowercase());
+    rows.iter().find_map(|&idx| {
+        let after = lines[idx].trim_start().strip_prefix(name_token)?;
+        let mut words = after.strip_prefix(' ')?.split(' ');
+        let (value, first, second) = (words.next()?, words.next()?, words.next()?);
+        (lower(value) && starts_a_sentence(first) && lower(second.trim_end_matches('.')))
             .then(|| (value.to_string(), ValueKind::Required))
     })
 }
@@ -1998,17 +2024,17 @@ mod tests {
         );
         let parsed = parse(AVOPTIONS);
         for (name, value, spec) in [
-            ("is_avc", "boolean", "is avc (default false)"),
+            ("is_avc", "<boolean>", "is avc (default false)"),
             (
                 "skip_top",
-                "int",
+                "<int>",
                 "number of macroblock rows at the top which are skipped (from INT_MIN to INT_MAX) (default 0)",
             ),
             // Control: no underscore, recovered on the parser as it
             // stands.
             (
                 "threads",
-                "int",
+                "<int>",
                 "set the number of threads (from 0 to INT_MAX) (default 1)",
             ),
         ] {

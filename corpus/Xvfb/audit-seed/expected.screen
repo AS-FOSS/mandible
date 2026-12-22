@@ -16,7 +16,7 @@ FLAGS (77) ───────────────────────
     -byteswappedclients  Prohibit clients with endianess different to that
                          of the server
 -c                       turns off key-click
-    -cc                  default color visual class
+    -cc int              default color visual class
     -nocursor            disable the cursor
     -core                generate core dump on fatal error
     -displayfd fd        file descriptor to write display number to when
