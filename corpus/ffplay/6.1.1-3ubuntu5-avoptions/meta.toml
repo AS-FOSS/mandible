@@ -42,6 +42,3 @@ must_contain_flags = ["-flags", "-export_side_data", "-linespeed", "-video_size"
 "-linespeed" = "<int>"
 "-flags" = "ED.VAS"
 
-[xfail]
-broken = true
-reason = "an AVOption row's `<type>` column is drawn without its angle brackets."
