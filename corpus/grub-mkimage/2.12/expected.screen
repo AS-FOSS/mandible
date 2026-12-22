@@ -20,7 +20,10 @@ FLAGS (16) ───────────────────────
                        [default=/usr/lib/grub/<platform>]
 -D, --dtb=FILE         embed FILE as a device tree (DTB)
 -k, --pubkey=FILE      embed FILE as public key for signature checking
--m                     --memdisk=FILE embed FILE as a memdisk image
+-m, --memdisk=FILE     embed FILE as a memdisk image Implies `-p
+                       (memdisk)/boot/grub' and overrides any prefix
+                       supplied previously, but the prefix itself can be
+                       overridden by later options
 -n, --note             add NOTE segment for CHRP IEEE1275
 -o, --output=FILE      output a generated image to FILE [default=stdout]
 -O, --format=FORMAT    generate an image in FORMAT

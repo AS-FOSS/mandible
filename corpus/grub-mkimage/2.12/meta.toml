@@ -35,6 +35,3 @@ min_status = "ok"
 [contract.must_value_name]
 "--memdisk" = "FILE"
 
-[xfail]
-broken = true
-reason = "`-m,` then a wide gap then `--memdisk=FILE` loses the long spelling to the description, and the flush-left `Implies` line with its two indented lines is dropped."

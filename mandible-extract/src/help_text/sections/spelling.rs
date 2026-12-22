@@ -353,6 +353,24 @@ fn attach_value(spellings: &str, value: &str, join: Option<OptionalJoin>) -> Str
     }
 }
 
+/// `-m,` then a wide gap then `--memdisk=FILE`: the comma says the long
+/// spelling belongs to the short one, however wide the gap. S-292,
+/// corpus/grub-mkimage/2.12.
+pub(super) fn split_comma_gap_pair(line: &str) -> Option<(String, String)> {
+    let cells = cells(line);
+    let (short, long) = (&cells.first()?.1, &cells.get(1)?.1);
+    let paired = short.strip_suffix(',').is_some_and(is_unadorned_short)
+        && long.starts_with("--")
+        && is_spelling_only_cell(long);
+    paired.then(|| {
+        let desc = match cells.get(2) {
+            Some((start, _)) => line.chars().skip(*start).collect(),
+            None => String::new(),
+        };
+        (format!("{short} {long}"), desc.trim_end().to_string())
+    })
+}
+
 /// The single-column way to split one flags-block entry line: one
 /// description column, detected once per line. The only path for a block
 /// [`secondary_column_offsets`] didn't flag, and the fallback for a
