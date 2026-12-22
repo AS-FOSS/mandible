@@ -2235,7 +2235,9 @@ sections.
    `0|1`, `[no|yes]`, `{auto|manual}`). Such a spec is the entity's
    `choices`, and the placeholder is the muted mark `{…}`, which takes the
    optional brackets like a name (`--color[={…}]`). A capitalised word
-   (`VG|Tag`) is a placeholder and stays as written. A name the tool wrote
+   (`VG|Tag`) is a placeholder and stays as written, except in a list of five
+   or more words with one of them lowercase (`none|HPUX|NetBSD|GNU|Linux`),
+   which names its values as the tool spells them. A name the tool wrote
    (`--color=WHEN`) is kept. A positional named by a braced alternation
    (`{auto|manual}`) draws `{…}` too, with `...` when repeatable, and keeps
    the tool's text as its name for search and copy. A bare `device|file`
@@ -3597,8 +3599,10 @@ where a name would be, and that the values appear once, on the `values:`
 line, which moves up into the description column when the row has no
 description. Positionals follow the same rules as flags, but only a braced
 name counts. A capitalised word makes the spec a placeholder, and no member
-count is required. Docs/shapes.md
-S-253.
+count is required. A list of five or more words with one of them lowercase is
+the exception: its capitalised words are names (elfedit's `--input-osabi`).
+Docs/shapes.md
+S-253, S-292.
 
 **Small terminals answer three questions and nothing else (2026-10-22).**
 Every size-dependent behaviour answers one of SCREEN (do two panes fit),

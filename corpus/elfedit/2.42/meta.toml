@@ -23,6 +23,3 @@ must_contain_positionals = ["elffile(s)"]
 "--input-osabi" = ["none", "HPUX", "NetBSD", "GNU", "Linux", "FenixOS"]
 "--output-osabi" = ["none", "HPUX", "NetBSD", "GNU", "Linux", "FenixOS"]
 
-[xfail]
-broken = true
-reason = "a bracketed value list with capitalised members is read as a placeholder"

@@ -3429,13 +3429,14 @@ entry's `tools` field and nothing else. It does not get a new entry.
       -O, --format=FORMAT        generate an image in FORMAT
                                  available formats: i386-coreboot, i386-multiboot,
                                  i386-pc, i386-xen_pvh, i386-pc-eltorito,
-- tools: grub-mkimage, grub-mkstandalone, grub-install, mksquashfs, sqfstar
+- tools: grub-mkimage, grub-mkstandalone, grub-install, mksquashfs, sqfstar, dpkg-deb
 - handling: Fixed. A flag description whose tail is a labelled list
-  (`available <word>:`, `possible values:`, `valid values:`, `one of:`) of
-  comma-separated literal values becomes that flag's `choices`, with the
+  (`available <word>:`, `allowed <word>:`, `possible values:`, `valid values:`,
+  `one of:`) of comma-separated literal values becomes that flag's `choices`, with the
   label and list leaving the description. Gated hard: the label must be the
   last such label in the description, every member after it must match
-  `^[a-z0-9][a-z0-9_.+-]*$`, there must be at least three members, the run
+  `^[a-z0-9][a-z0-9_.+-]*$` (a member may carry `(default)`, which becomes its
+  text), there must be at least three members (two after `allowed <word>:`), the run
   must reach the end of the description (a final full stop is allowed), and
   the flag must have no choices yet. Fixture: `corpus/grub-mkimage/2.12`.
 - fleet: 5 tools move on the PATH sweep subset, zero losses. 2026-10-05.
@@ -6304,7 +6305,7 @@ entry's `tools` field and nothing else. It does not get a new entry.
       This program may also be invoked as 'installkernel':
         installkernel  [OPTIONS...] VERSION VMLINUZ [MAP] [INSTALLATION-DIR]
 - tools: kernel-install, certbot, letsencrypt, h2xs, mbim-network, qmi-network, pango-segmentation, pngfix, rustup, sqfscat, unsquashfs, start-stop-daemon
-- handling: Fixed. A heading at the left margin after a blank line, with a block that no flag owns, joins the node description as written (heading, then the rows indented). Before, its rows became the values of the last flag. Fixture: `corpus/kernel-install/255`.
+- handling: Fixed. A heading at the left margin after a blank line, with a block that no flag owns, joins the node description as written (heading, then the rows indented). Before, its rows became the values of the last flag. When the block ends on a sentence without its full stop and a `$1 label:` list follows a blank line, the list joins it. Fixtures: `corpus/kernel-install/255`, `corpus/pngfix/1.6.43`.
 - fleet: full-`PATH` sweep of 2311 tools, 2026-12-20: 12 tools stopped hanging the paragraph's rows on the last flag as values (kernel-install, certbot, letsencrypt, h2xs, mbim-network, qmi-network, pango-segmentation, pngfix, rustup, sqfscat, unsquashfs, start-stop-daemon), each read on the rendered page. No flag lost.
 
 ### S-286: a value list ends in a word with a free tail
@@ -6358,3 +6359,26 @@ entry's `tools` field and nothing else. It does not get a new entry.
 - tools: strace
 - handling: Fixed. When a short option's value is `NAME=X` and the long spelling on the same row is `--NAME=X` with the same `X`, the row has one value `X`, joined to the long spelling by `=`. The short spelling carries the keyword `NAME` (`Spelling::keyword`), so it is `-e decode-fds` and never a bare `-e`. The page draws `--decode-fds=SET` with `or -e decode-fds=SET` beneath it. Search finds the row by `-e` or by the keyword. `-p PID, --attach=PID` and `-E VAR=VAL, --env=VAR=VAL` are not this shape. Fixture: `corpus/strace/6.8`.
 - fleet: full-`PATH` sweep of 2311 tools, 2026-12-20: only strace changed, 14 rows (`-e` with `trace`, `signal`, `status`, `trace-fds`, `abbrev`, `verbose`, `raw`, `read`, `write`, `quiet`, `kvm`, `decode-fds`, `inject`, `fault`). No flag lost; each row now carries its keyword on the short spelling.
+
+### S-291: option rows inside a command section
+
+- id: S-291
+- looks like: |
+      obtain, install, and renew certificates:
+          (default) run   Obtain & install a certificate in your current webserver
+          certonly        Obtain or renew a certificate, but do not install it
+         -d DOMAINS       Comma-separated list of domains to obtain a certificate for
+
+      manage certificates:
+          certificates    Display information about certificates you have from Certbot
+- tools: certbot, letsencrypt
+- handling: Fixed. When option rows appear inside a command section headed `…:`, a later `…:` heading at the same indent whose rows are all described command names is a command section too. A `(default)` mark before a command name opens that command's text. Fixture: `corpus/certbot/2.9.0`.
+
+### S-292: a long value list with capitalised names
+
+- id: S-292
+- looks like: |
+      --input-osabi [none|HPUX|NetBSD|GNU|Linux|Solaris|AIX|Irix|FreeBSD|TRU64]
+                                  Set input OSABI
+- tools: elfedit
+- handling: Fixed. A `|` list of five or more words, one of them lowercase, is the option's values, each as printed. A shorter list with a capitalised word (`all|unmanaged|Number`, `DIR|FILE`) stays a placeholder. Fixture: `corpus/elfedit/2.42`.
