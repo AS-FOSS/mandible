@@ -54,6 +54,7 @@ must_not_contain_flag_group_prefixes = ["use: X", "Enable/disable accessx", "ena
 "+extension" = "Enable extension"
 
 [contract.must_value_name]
+"-cc" = "int"
 # Bare-word single-dash-long-table values (S-157): each used to read as a
 # boolean, its value name absorbed into the row's own description column.
 "-audit" = "int"
@@ -74,3 +75,7 @@ must_not_contain_flag_group_prefixes = ["use: X", "Enable/disable accessx", "ena
 # description.
 "-extension" = ["Generic Event Extension", "MIT-SHM", "GLX"]
 "+extension" = ["Generic Event Extension", "MIT-SHM", "GLX"]
+
+[xfail]
+broken = true
+reason = "`-cc int` draws `-cc` with no value."

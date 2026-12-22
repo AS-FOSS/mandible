@@ -17,3 +17,10 @@ stdout = "help.txt"
 expected_framework = "generic"
 min_status = "ok"
 must_contain_flags = ["--author", "--label", "--search", "--state"]
+
+[contract.must_value_name]
+"--repo" = "[HOST/]OWNER/REPO"
+
+[xfail]
+broken = true
+reason = "`--repo [HOST/]OWNER/REPO` draws the value as `[HOST/]` and drops `OWNER/REPO`."
