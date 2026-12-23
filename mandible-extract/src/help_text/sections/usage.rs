@@ -3270,7 +3270,6 @@ mod tests {
             );
         }
         for line in [
-            "usage: tool [-d xy] [-f font] file\n",
             "usage: /usr/bin/eqn [-CNrR] [-d xy] [-f font] [file ...]\n",
             "usage: /usr/bin/fc-validate [-Vhv] [-i index] font-file...\n",
             "Usage: savelog [-m mode] [-q]\n   [-n] file ...\n",
@@ -3279,6 +3278,10 @@ mod tests {
             assert_eq!(parsed.positionals.len(), 1, "{line:?}");
             assert!(parsed.positionals[0].repeatable, "{line:?}");
         }
+        // Values named in lowercase license a lowercase operand (S-297).
+        let parsed = parse("usage: tool [-d xy] [-f font] file\n");
+        assert_eq!(parsed.positionals.len(), 1, "{:?}", parsed.positionals);
+        assert_eq!(parsed.positionals[0].primary_name(), "file");
     }
 
     /// `filefrag`'s own captured bytes (`corpus/filefrag/audit-seed2/`): an
