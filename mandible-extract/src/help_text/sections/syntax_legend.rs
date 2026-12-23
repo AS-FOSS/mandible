@@ -26,18 +26,9 @@ pub(super) fn legend_paragraph(heading: &str, block: &[&str]) -> Option<String> 
     if !by_heading && !by_rows {
         return None;
     }
-    let floor = rows
-        .iter()
-        .map(|l| l.len() - l.trim_start().len())
-        .min()
-        .unwrap_or(0);
-    let body: Vec<String> = rows
-        .iter()
-        .map(|l| format!("  {}", l[floor..].trim_end()))
-        .collect();
     Some(format!(
         "{}:\n{}",
         heading.trim().trim_end_matches(':'),
-        body.join("\n")
+        super::left_edge_footer::indented_block(block)
     ))
 }

@@ -8,9 +8,9 @@ description: |-
   If multiple option names are provided, the corresponding values are returned:
 
   $ snap get snap-name username password
-    Key Value
-    username frank
-    password ...
+    Key  Value
+    username  frank
+    password  ...
 
   Nested values may be retrieved via a dotted path:
 

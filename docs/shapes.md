@@ -6431,3 +6431,15 @@ entry's `tools` field and nothing else. It does not get a new entry.
 - handling: Fixed. When a labelled synopsis holds no other operand, every word ahead of the tail is a `[-...]` group and one group names its value in lowercase, the trailing lowercase words are positionals. A word or bracket of another kind in the tail, or a first word such as `command`, leaves the line unread. Fixtures: `corpus/ssh/9.6p1`, `corpus/scp/9.6p1`.
 - fleet: 32 tools gain positionals on a full-PATH sweep, zero flags, subcommands or positionals lost, 2026-12-23
 
+### S-298: a hard-wrapped paragraph under an indented heading block
+
+- id: S-298
+- looks like: |
+      DESCRIPTION
+        checks each PNG file on the command line for errors.  By default errors are
+        not output and the program just returns an exit code and prints a summary.
+
+        Setting one of the "OUTPUT" options causes the possibly modified file to
+        be written to a new file.
+- tools: pngfix
+- handling: Fixed. Lines at one indent are one paragraph: indented past the text's margin, a line joins the one above when that one is long enough to have been wrapped. A row (bullet, number or `$N` label, column gap), a line opening with a dash or other symbol, an example invocation and a block indented under a row or a `:` line keep their breaks. Blank lines between paragraphs are kept, and so is a paragraph's indent. Fixture: `corpus/pngfix/1.6.43`.
