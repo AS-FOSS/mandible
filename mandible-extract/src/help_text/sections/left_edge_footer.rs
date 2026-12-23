@@ -59,9 +59,9 @@ pub(super) fn indented_block(block: &[&str]) -> String {
         .unwrap_or(0);
     let rows: Vec<String> = block
         .iter()
-        .map(|l| match l.get(floor..).unwrap_or_default().trim_end() {
+        .map(|l| match l.trim() {
             "" => String::new(),
-            row => format!("  {row}"),
+            row => format!("  {}{row}", " ".repeat(leading_whitespace(l) - floor)),
         })
         .collect();
     rows.join("\n").trim_matches('\n').to_string()
