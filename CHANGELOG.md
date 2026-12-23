@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.9.3] - 2026-12-23
+
 ### Fixed
 
 - [S-297] Operands a usage line writes in lowercase after its options are listed as positionals. ssh shows `destination`, `command` and `argument...`, and scp shows `source...` and `target`.
