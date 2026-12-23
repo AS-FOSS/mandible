@@ -10,7 +10,9 @@
 #   ## Install                     (scripts/install_block.sh)
 #   ---
 #   ### Added / Changed / Fixed    (scripts/changelog_section.sh — the
-#                                   CHANGELOG section, verbatim)
+#                                   CHANGELOG section, with the leading
+#                                   `[S-NNN]` shape ids taken off, since
+#                                   they mean nothing to a reader)
 #   ---
 #   ### Contributors               (external PR authors merged since the
 #                                   previous tag, and reporters of the issues
@@ -32,7 +34,7 @@ echo
 echo
 echo "---"
 echo
-"$here/changelog_section.sh" "$version"
+"$here/changelog_section.sh" "$version" | sed -E 's/^([-*] +)\[S-[0-9]+\] +/\1/'
 
 # Contributors: people who are not the project's own maintainers — anyone
 # with push access to the repository (the `collaborators` API, readable by
