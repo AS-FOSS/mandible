@@ -18,3 +18,8 @@ must_describe_root = ["Update the ELF header of ELF files"]
 must_not_contain_usage_text = ["Update the ELF header"]
 must_not_contain_positionals = ["ELF"]
 must_contain_positionals = ["elffile(s)"]
+
+[contract.must_attach_choices]
+"--input-osabi" = ["none", "HPUX", "NetBSD", "GNU", "Linux", "FenixOS"]
+"--output-osabi" = ["none", "HPUX", "NetBSD", "GNU", "Linux", "FenixOS"]
+

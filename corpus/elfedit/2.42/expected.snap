@@ -74,9 +74,25 @@ flags:
     - help-text
 - spellings:
   - --input-osabi
-  value_name: none|HPUX|NetBSD|GNU|Linux|Solaris|AIX|Irix|FreeBSD|TRU64|Modesto|OpenBSD|OpenVMS|NSK|AROS|FenixOS
   value_kind: Optional
   optional_join: separate
+  choices:
+  - none
+  - HPUX
+  - NetBSD
+  - GNU
+  - Linux
+  - Solaris
+  - AIX
+  - Irix
+  - FreeBSD
+  - TRU64
+  - Modesto
+  - OpenBSD
+  - OpenVMS
+  - NSK
+  - AROS
+  - FenixOS
   group: 'The options are:'
   description: Set input OSABI
   provenance:
@@ -84,9 +100,25 @@ flags:
     - help-text
 - spellings:
   - --output-osabi
-  value_name: none|HPUX|NetBSD|GNU|Linux|Solaris|AIX|Irix|FreeBSD|TRU64|Modesto|OpenBSD|OpenVMS|NSK|AROS|FenixOS
   value_kind: Optional
   optional_join: separate
+  choices:
+  - none
+  - HPUX
+  - NetBSD
+  - GNU
+  - Linux
+  - Solaris
+  - AIX
+  - Irix
+  - FreeBSD
+  - TRU64
+  - Modesto
+  - OpenBSD
+  - OpenVMS
+  - NSK
+  - AROS
+  - FenixOS
   group: 'The options are:'
   description: Set output OSABI
   provenance:

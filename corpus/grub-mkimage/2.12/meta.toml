@@ -28,3 +28,10 @@ min_status = "ok"
 
 [contract.must_not_value_name]
 "--compression" = "xz|none|auto"
+
+[contract.must_describe]
+"-m" = "embed FILE as a memdisk image Implies `-p (memdisk)/boot/grub' and overrides any prefix supplied previously, but the prefix itself can be overridden by later options"
+
+[contract.must_value_name]
+"--memdisk" = "FILE"
+

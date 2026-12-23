@@ -390,7 +390,7 @@ flags:
     - help-text
 - spellings:
   - -keep_ass_markup
-  value_name: boolean
+  value_name: <boolean>
   value_kind: Required
   group: 'text/vplayer/stl/pjs/subviewer1 decoder AVOptions:'
   description: Set if ASS tags must be escaped (default false)
@@ -399,7 +399,7 @@ flags:
     - help-text
 - spellings:
   - -framerate
-  value_name: video_rate
+  value_name: <video_rate>
   value_kind: Required
   group: 'AV1 Annex B/low overhead OBU demuxer AVOptions:'
   description: (default "25")
@@ -408,7 +408,7 @@ flags:
     - help-text
 - spellings:
   - -use_odml
-  value_name: boolean
+  value_name: <boolean>
   value_kind: Required
   group: 'avi AVOptions:'
   description: use odml index (default true)
@@ -417,7 +417,7 @@ flags:
     - help-text
 - spellings:
   - -framerate
-  value_name: video_rate
+  value_name: <video_rate>
   value_kind: Required
   group: 'generic raw video demuxer AVOptions:'
   description: (default "25")
@@ -426,7 +426,7 @@ flags:
     - help-text
 - spellings:
   - -raw_packet_size
-  value_name: int
+  value_name: <int>
   value_kind: Required
   group: 'generic raw video demuxer AVOptions:'
   description: (from 1 to INT_MAX) (default 1024)
@@ -435,7 +435,7 @@ flags:
     - help-text
 - spellings:
   - -linespeed
-  value_name: int
+  value_name: <int>
   value_kind: Required
   group: 'Binary text demuxer AVOptions:'
   description: set simulated line speed (bytes per second) (from 1 to INT_MAX) (default 6000)
@@ -444,7 +444,7 @@ flags:
     - help-text
 - spellings:
   - -video_size
-  value_name: image_size
+  value_name: <image_size>
   value_kind: Required
   group: 'Binary text demuxer AVOptions:'
   description: set video size, such as 640x480 or hd720.
@@ -453,7 +453,7 @@ flags:
     - help-text
 - spellings:
   - -framerate
-  value_name: video_rate
+  value_name: <video_rate>
   value_kind: Required
   group: 'Binary text demuxer AVOptions:'
   description: set framerate (frames per second) (default "25")
@@ -462,7 +462,7 @@ flags:
     - help-text
 - spellings:
   - -pixel_format
-  value_name: string
+  value_name: <string>
   value_kind: Required
   group: 'bitpacked demuxer AVOptions:'
   description: set pixel format (default "yuv420p")
@@ -471,7 +471,7 @@ flags:
     - help-text
 - spellings:
   - -video_size
-  value_name: image_size
+  value_name: <image_size>
   value_kind: Required
   group: 'bitpacked demuxer AVOptions:'
   description: set frame size
@@ -480,7 +480,7 @@ flags:
     - help-text
 - spellings:
   - -framerate
-  value_name: video_rate
+  value_name: <video_rate>
   value_kind: Required
   group: 'bitpacked demuxer AVOptions:'
   description: set frame rate (default "25")
@@ -489,7 +489,7 @@ flags:
     - help-text
 - spellings:
   - -raw_packet_size
-  value_name: int
+  value_name: <int>
   value_kind: Required
   group: 'generic raw demuxer AVOptions:'
   description: (from 1 to INT_MAX) (default 1024)
@@ -498,7 +498,7 @@ flags:
     - help-text
 - spellings:
   - -sample_rate
-  value_name: int
+  value_name: <int>
   value_kind: Required
   group: 'CDXL demuxer AVOptions:'
   description: (from 8000 to INT_MAX) (default 11025)

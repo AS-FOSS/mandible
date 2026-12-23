@@ -1,0 +1,37 @@
+=== scp ===
+USAGE ──────────────────────────────────────────────────────────────────────
+  scp [-346ABCOpqRrsTv] [-c cipher] [-D sftp_server_path] [-F ssh_config]
+      [-i identity_file] [-J destination] [-l limit] [-o ssh_option] [-P
+      port] [-S program] [-X sftp_option] source ... target
+
+
+POSITIONALS (2) ────────────────────────────────────────────────────────────
+  source...
+  target
+
+
+FLAGS (24) ─────────────────────────────────────────────────────────────────
+-3
+-4
+-6
+-A
+-B
+-C
+-O
+-p
+-q
+-R
+-r
+-s
+-T
+-v
+-c cipher
+-D sftp_server_path
+-F ssh_config
+-i identity_file
+-J destination
+-l limit
+-o ssh_option
+-P port
+-S program
+-X sftp_option

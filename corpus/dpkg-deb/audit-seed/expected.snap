@@ -167,7 +167,11 @@ flags:
   value_name: <format>
   value_kind: Required
   optional_join: equals
-  description: 'Select archive format. Allowed values: 0.939000, 2.0 (default).'
+  choices:
+  - '0.939000'
+  - name: '2.0'
+    description: (default)
+  description: Select archive format.
   provenance:
     sources:
     - help-text
@@ -212,7 +216,12 @@ flags:
   value_name: <type>
   value_kind: Required
   optional_join: glued
-  description: 'Set the compression type used when building. Allowed types: gzip, xz, zstd, none.'
+  choices:
+  - gzip
+  - xz
+  - zstd
+  - none
+  description: Set the compression type used when building.
   provenance:
     sources:
     - help-text

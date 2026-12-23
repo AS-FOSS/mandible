@@ -94,7 +94,7 @@ Advanced options ─────────────────────
     -filter_threads        number of filter threads per graph
 
 AVCodecContext AVOptions ───────────────────────────────────────────────────
-    -flags flags           (default 0)
+    -flags <flags>         (default 0)
                              values:
                                unaligned       .D.V....... allow decoders to
                                                produce unaligned output
@@ -108,7 +108,7 @@ AVCodecContext AVOptions ──────────────────�
                                drop_changed    .D.VA.....P Drop frames whose
                                                parameters differ from first
                                                decoded frame
-    -flags2 flags          (default 0)
+    -flags2 <flags>        (default 0)
                              values:
                                ignorecrop         .D.V....... ignore
                                                   cropping information from
@@ -132,7 +132,7 @@ AVCodecContext AVOptions ──────────────────�
                                icc_profiles       .D...S..... generate/parse
                                                   embedded ICC profiles
                                                   from/to colorimetry tags
-    -export_side_data flags Export metadata as side data (default 0)
+    -export_side_data <flags> Export metadata as side data (default 0)
                              values:
                                mvs          .D.V....... export motion
                                             vectors through frame side data
@@ -142,13 +142,13 @@ AVCodecContext AVOptions ──────────────────�
                                film_grain   .D.V....... export film grain
                                             parameters through frame side
                                             data
-    -ar int                set audio sampling rate (in Hz) (from 0 to
+    -ar <int>              set audio sampling rate (in Hz) (from 0 to
                            INT_MAX) (default 0)
-    -ac int                set number of audio channels (from 0 to INT_MAX)
+    -ac <int>              set number of audio channels (from 0 to INT_MAX)
                            (default 0)
 
 Artworx Data Format demuxer AVOptions ──────────────────────────────────────
-    -linespeed int         set simulated line speed (bytes per second) (from
+    -linespeed <int>       set simulated line speed (bytes per second) (from
                            1 to INT_MAX) (default 6000)
-    -video_size image_size set video size, such as 640x480 or hd720.
-    -framerate video_rate  set framerate (frames per second) (default "25")
+    -video_size <image_size> set video size, such as 640x480 or hd720.
+    -framerate <video_rate> set framerate (frames per second) (default "25")

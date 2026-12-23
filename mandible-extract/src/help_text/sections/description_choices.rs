@@ -1,32 +1,35 @@
 //! [S-156] A flag description that ends in a labelled run of literal
 //! values (`available formats: a, b, c`) names that flag's `choices`.
-//! See docs/shapes.md S-156 and corpus/grub-mkimage/2.12.
+//! See docs/shapes.md S-156, corpus/grub-mkimage/2.12, corpus/dpkg-deb.
 
 use mandible_core::{Choice, Entity, Text};
 
 const MIN_MEMBERS: usize = 3;
 const FIXED_LABELS: [&str; 3] = ["possible values:", "valid values:", "one of:"];
 
-/// Byte range of the last list label in `lower`: a fixed label, or
-/// `available <word>:`. The range is `(start, end after the colon)`.
-fn last_label(lower: &str) -> Option<(usize, usize)> {
-    let mut best: Option<(usize, usize)> = None;
+/// A labelled list ending a description: where its label starts and ends,
+/// and the fewest members that make it a list.
+type Label = (usize, usize, usize);
+
+/// The last list label in `lower`: a fixed label, `available <word>:` or
+/// `allowed <word>:`. The last of these announces two values or more.
+fn last_label(lower: &str) -> Option<Label> {
+    let mut best: Option<Label> = None;
     for label in FIXED_LABELS {
         if let Some(at) = lower.rfind(label) {
-            best = best.max(Some((at, at + label.len())));
+            best = best.max(Some((at, at + label.len(), MIN_MEMBERS)));
         }
     }
-    let mut from = 0;
-    while let Some(rel) = lower[from..].find("available ") {
-        let at = from + rel;
-        let rest = &lower[at + "available ".len()..];
-        if let Some(word) = rest.split(':').next() {
-            let plain = !word.is_empty() && word.chars().all(|c| c.is_ascii_alphabetic());
-            if plain && rest.len() > word.len() {
-                best = best.max(Some((at, at + "available ".len() + word.len() + 1)));
+    for (opener, min) in [("available ", MIN_MEMBERS), ("allowed ", 2)] {
+        for (at, _) in lower.match_indices(opener) {
+            let rest = &lower[at + opener.len()..];
+            let Some((word, _)) = rest.split_once(':') else {
+                continue;
+            };
+            if !word.is_empty() && word.chars().all(|c| c.is_ascii_alphabetic()) {
+                best = best.max(Some((at, at + opener.len() + word.len() + 1, min)));
             }
         }
-        from = at + 1;
     }
     best
 }
@@ -39,24 +42,42 @@ fn is_member(token: &str) -> bool {
         && chars.all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || "_.+-".contains(c))
 }
 
+/// One list member. Where `marks` holds (after `allowed <word>:`), a
+/// `(default)` mark it carries is its text.
+fn member(item: &str, marks: bool) -> Option<Choice> {
+    let (name, mark) = match item.strip_suffix(" (default)").filter(|_| marks) {
+        Some(name) => (name.trim_end(), Some("(default)")),
+        None => (item, None),
+    };
+    is_member(name).then(|| match mark {
+        Some(mark) => Choice {
+            name: name.to_string(),
+            description: Some(Text::sanitize(mark)),
+        },
+        None => Choice::bare(name),
+    })
+}
+
 /// The description with its list removed, and the list's members, when
-/// `desc` ends in a labelled run of at least three literal values.
-fn split_tail(desc: &str) -> Option<(String, Vec<String>)> {
+/// `desc` ends in a labelled run of literal values.
+fn split_tail(desc: &str) -> Option<(String, Vec<Choice>)> {
     let lower = desc.to_ascii_lowercase();
-    let (start, end) = last_label(&lower)?;
+    let (start, end, min) = last_label(&lower)?;
     let tail = desc[end..].trim().trim_end_matches('.');
-    let members: Vec<&str> = tail.split(',').map(str::trim).collect();
-    if members.len() < MIN_MEMBERS || !members.iter().all(|m| is_member(m)) {
+    // Only `allowed <word>:` asks for fewer members.
+    let marks = min < MIN_MEMBERS;
+    let members: Vec<Choice> = tail
+        .split(',')
+        .map(|item| member(item.trim(), marks))
+        .collect::<Option<_>>()?;
+    if members.len() < min {
         return None;
     }
     let head = desc[..start]
         .trim_end()
         .trim_end_matches([';', ','])
         .trim_end();
-    Some((
-        head.to_string(),
-        members.into_iter().map(str::to_string).collect(),
-    ))
+    Some((head.to_string(), members))
 }
 
 /// Move the trailing value list of each flag's description into its
@@ -76,7 +97,7 @@ pub(super) fn attach_description_tail_choices(flags: &mut [Entity]) {
             continue;
         }
         flag.description = Some(Text::sanitize(&head));
-        flag.choices = members.into_iter().map(Choice::bare).collect();
+        flag.choices = members;
     }
 }
 
@@ -89,7 +110,10 @@ mod tests {
         let (head, m) =
             split_tail("generate an image in FORMAT available formats: a-b, c, d.").unwrap();
         assert_eq!(head, "generate an image in FORMAT");
-        assert_eq!(m, ["a-b", "c", "d"]);
+        assert_eq!(
+            m.iter().map(|c| c.name.as_str()).collect::<Vec<_>>(),
+            ["a-b", "c", "d"]
+        );
     }
 
     #[test]

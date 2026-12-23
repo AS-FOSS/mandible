@@ -608,7 +608,7 @@ flags:
     - help-text
 - spellings:
   - -flags
-  value_name: flags
+  value_name: <flags>
   value_kind: Required
   choices:
   - name: unaligned
@@ -630,7 +630,7 @@ flags:
     - help-text
 - spellings:
   - -flags2
-  value_name: flags
+  value_name: <flags>
   value_kind: Required
   choices:
   - name: ignorecrop
@@ -654,7 +654,7 @@ flags:
     - help-text
 - spellings:
   - -export_side_data
-  value_name: flags
+  value_name: <flags>
   value_kind: Required
   choices:
   - name: mvs
@@ -670,7 +670,7 @@ flags:
     - help-text
 - spellings:
   - -ar
-  value_name: int
+  value_name: <int>
   value_kind: Required
   group: 'AVCodecContext AVOptions:'
   description: set audio sampling rate (in Hz) (from 0 to INT_MAX) (default 0)
@@ -679,7 +679,7 @@ flags:
     - help-text
 - spellings:
   - -ac
-  value_name: int
+  value_name: <int>
   value_kind: Required
   group: 'AVCodecContext AVOptions:'
   description: set number of audio channels (from 0 to INT_MAX) (default 0)
@@ -688,7 +688,7 @@ flags:
     - help-text
 - spellings:
   - -linespeed
-  value_name: int
+  value_name: <int>
   value_kind: Required
   group: 'Artworx Data Format demuxer AVOptions:'
   description: set simulated line speed (bytes per second) (from 1 to INT_MAX) (default 6000)
@@ -697,7 +697,7 @@ flags:
     - help-text
 - spellings:
   - -video_size
-  value_name: image_size
+  value_name: <image_size>
   value_kind: Required
   group: 'Artworx Data Format demuxer AVOptions:'
   description: set video size, such as 640x480 or hd720.
@@ -706,7 +706,7 @@ flags:
     - help-text
 - spellings:
   - -framerate
-  value_name: video_rate
+  value_name: <video_rate>
   value_kind: Required
   group: 'Artworx Data Format demuxer AVOptions:'
   description: set framerate (frames per second) (default "25")

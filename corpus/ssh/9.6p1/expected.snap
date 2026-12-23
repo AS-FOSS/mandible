@@ -1,0 +1,293 @@
+name: ssh
+usage:
+- 'usage: ssh [-46AaCfGgKkMNnqsTtVvXxYy] [-B bind_interface] [-b bind_address] [-c cipher_spec] [-D [bind_address:]port] [-E log_file] [-e escape_char] [-F configfile] [-I pkcs11] [-i identity_file] [-J destination] [-L address] [-l login_name] [-m mac_spec] [-O ctl_cmd] [-o option] [-P tag] [-p port] [-R address] [-S ctl_path] [-W host:port] [-w local_tun[:remote_tun]] destination [command [argument ...]]'
+- '       ssh [-Q query_option]'
+positionals:
+- name: destination
+  provenance:
+    sources:
+    - help-text
+- name: command
+  provenance:
+    sources:
+    - help-text
+- name: argument
+  variadic: true
+  provenance:
+    sources:
+    - help-text
+flags:
+- spellings:
+  - '-4'
+  provenance:
+    sources:
+    - help-text-synopsis
+- spellings:
+  - '-6'
+  provenance:
+    sources:
+    - help-text-synopsis
+- spellings:
+  - -A
+  provenance:
+    sources:
+    - help-text-synopsis
+- spellings:
+  - -a
+  provenance:
+    sources:
+    - help-text-synopsis
+- spellings:
+  - -C
+  provenance:
+    sources:
+    - help-text-synopsis
+- spellings:
+  - -f
+  provenance:
+    sources:
+    - help-text-synopsis
+- spellings:
+  - -G
+  provenance:
+    sources:
+    - help-text-synopsis
+- spellings:
+  - -g
+  provenance:
+    sources:
+    - help-text-synopsis
+- spellings:
+  - -K
+  provenance:
+    sources:
+    - help-text-synopsis
+- spellings:
+  - -k
+  provenance:
+    sources:
+    - help-text-synopsis
+- spellings:
+  - -M
+  provenance:
+    sources:
+    - help-text-synopsis
+- spellings:
+  - -N
+  provenance:
+    sources:
+    - help-text-synopsis
+- spellings:
+  - -n
+  provenance:
+    sources:
+    - help-text-synopsis
+- spellings:
+  - -q
+  provenance:
+    sources:
+    - help-text-synopsis
+- spellings:
+  - -s
+  provenance:
+    sources:
+    - help-text-synopsis
+- spellings:
+  - -T
+  provenance:
+    sources:
+    - help-text-synopsis
+- spellings:
+  - -t
+  provenance:
+    sources:
+    - help-text-synopsis
+- spellings:
+  - -V
+  provenance:
+    sources:
+    - help-text-synopsis
+- spellings:
+  - -v
+  provenance:
+    sources:
+    - help-text-synopsis
+- spellings:
+  - -X
+  provenance:
+    sources:
+    - help-text-synopsis
+- spellings:
+  - -x
+  provenance:
+    sources:
+    - help-text-synopsis
+- spellings:
+  - -Y
+  provenance:
+    sources:
+    - help-text-synopsis
+- spellings:
+  - -y
+  provenance:
+    sources:
+    - help-text-synopsis
+- spellings:
+  - -B
+  value_name: bind_interface
+  value_kind: Required
+  provenance:
+    sources:
+    - help-text-synopsis
+- spellings:
+  - -b
+  value_name: bind_address
+  value_kind: Required
+  provenance:
+    sources:
+    - help-text-synopsis
+- spellings:
+  - -c
+  value_name: cipher_spec
+  value_kind: Required
+  provenance:
+    sources:
+    - help-text-synopsis
+- spellings:
+  - -D
+  value_name: '[bind_address:]port'
+  value_kind: Required
+  provenance:
+    sources:
+    - help-text-synopsis
+- spellings:
+  - -E
+  value_name: log_file
+  value_kind: Required
+  provenance:
+    sources:
+    - help-text-synopsis
+- spellings:
+  - -e
+  value_name: escape_char
+  value_kind: Required
+  provenance:
+    sources:
+    - help-text-synopsis
+- spellings:
+  - -F
+  value_name: configfile
+  value_kind: Required
+  provenance:
+    sources:
+    - help-text-synopsis
+- spellings:
+  - -I
+  value_name: pkcs11
+  value_kind: Required
+  provenance:
+    sources:
+    - help-text-synopsis
+- spellings:
+  - -i
+  value_name: identity_file
+  value_kind: Required
+  provenance:
+    sources:
+    - help-text-synopsis
+- spellings:
+  - -J
+  value_name: destination
+  value_kind: Required
+  provenance:
+    sources:
+    - help-text-synopsis
+- spellings:
+  - -L
+  value_name: address
+  value_kind: Required
+  provenance:
+    sources:
+    - help-text-synopsis
+- spellings:
+  - -l
+  value_name: login_name
+  value_kind: Required
+  provenance:
+    sources:
+    - help-text-synopsis
+- spellings:
+  - -m
+  value_name: mac_spec
+  value_kind: Required
+  provenance:
+    sources:
+    - help-text-synopsis
+- spellings:
+  - -O
+  value_name: ctl_cmd
+  value_kind: Required
+  provenance:
+    sources:
+    - help-text-synopsis
+- spellings:
+  - -o
+  value_name: option
+  value_kind: Required
+  provenance:
+    sources:
+    - help-text-synopsis
+- spellings:
+  - -P
+  value_name: tag
+  value_kind: Required
+  provenance:
+    sources:
+    - help-text-synopsis
+- spellings:
+  - -p
+  value_name: port
+  value_kind: Required
+  provenance:
+    sources:
+    - help-text-synopsis
+- spellings:
+  - -R
+  value_name: address
+  value_kind: Required
+  provenance:
+    sources:
+    - help-text-synopsis
+- spellings:
+  - -S
+  value_name: ctl_path
+  value_kind: Required
+  provenance:
+    sources:
+    - help-text-synopsis
+- spellings:
+  - -W
+  value_name: host:port
+  value_kind: Required
+  provenance:
+    sources:
+    - help-text-synopsis
+- spellings:
+  - -w
+  value_name: local_tun[:remote_tun]
+  value_kind: Required
+  provenance:
+    sources:
+    - help-text-synopsis
+- spellings:
+  - -Q
+  value_name: query_option
+  value_kind: Required
+  provenance:
+    sources:
+    - help-text-synopsis
+provenance:
+  sources:
+  - help-text
+  confidence: 0.5
+children_filled: true

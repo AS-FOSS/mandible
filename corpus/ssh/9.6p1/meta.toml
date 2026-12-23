@@ -1,0 +1,21 @@
+# The synopsis writes its operands in lowercase after the flag groups.
+[bless]
+provenance = "agent"
+
+[tool]
+name = "ssh"
+version = "9.6p1"
+platform = "ubuntu-24.04 (aarch64)"
+captured_with = "mandible 0.9.2 --report ssh"
+
+[[capture]]
+argv = ["ssh", "--help"]
+stdout = "help.txt"
+stderr = "help.stderr.txt"
+exit_code = 255
+
+[contract]
+expected_framework = "generic"
+min_status = "verbatim"
+must_contain_positionals = ["destination", "command", "argument..."]
+must_not_contain_positionals = ["bind_interface", "host", "port"]

@@ -1,0 +1,19 @@
+[bless]
+provenance = "agent"
+
+[tool]
+name = "certbot"
+version = "2.9.0"
+platform = "ubuntu-24.04 (aarch64)"
+captured_with = "mandible 0.9.2 --report"
+
+[[capture]]
+argv = ["certbot", "--help"]
+stdout = "help.txt"
+exit_code = 0
+
+[contract]
+expected_framework = "generic"
+min_subcommands = 12
+must_contain_flags = ["-d", "--standalone", "--webroot", "--agree-tos", "-m"]
+

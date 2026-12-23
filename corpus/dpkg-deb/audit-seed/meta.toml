@@ -21,3 +21,8 @@ must_draw = ["-z#", "-Z<type>", "-S<strategy>"]
 "-z" = "#"
 "-Z" = "<type>"
 "-S" = "<strategy>"
+
+[contract.must_attach_choices]
+"-Z" = ["gzip", "xz", "zstd", "none"]
+"--deb-format" = ["0.939000", "2.0"]
+

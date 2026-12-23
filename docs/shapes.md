@@ -316,7 +316,7 @@ entry's `tools` field and nothing else. It does not get a new entry.
            unaligned                    .D.V....... allow decoders to produce unaligned output
            gray                         ED.V....... only decode/encode grayscale
 - tools: ffmpeg, ffplay
-- handling: A row strictly deeper-indented than a flag row directly above it, whose name
+- handling: The row's `<type>` column is the flag's value, kept with its angle brackets as written (`corpus/ffplay/6.1.1-3ubuntu5-avoptions`). A row strictly deeper-indented than a flag row directly above it, whose name
   column is a bare dashless word separated by a genuine aligned column gap,
   attaches to that flag's choices as one described value. The scope-flag and
   numeric value columns stay inside the description unparsed; mandible does
@@ -651,8 +651,8 @@ entry's `tools` field and nothing else. It does not get a new entry.
 - tools: killsnoop.bt, opensnoop.bt, naptime.bt, tcpaccept.bt,
   threadsnoop.bt, qemu-arm64-static, bpftrace, ntfsfallocate, lessecho,
   dbiprof, gcc, cpp, ffplay, ffprobe, rpcgen, Ghostscript, grub-file, icupkg,
-  iscsistart, llvm-jitlink-18
-- handling: repair_single_dash_long_options rewrites a short flag plus a glued run, like
+  iscsistart, llvm-jitlink-18, Xvfb
+- handling: A rewritten `-cc int` row of a single-dash table keeps its spaced value (`corpus/Xvfb/audit-seed`). repair_single_dash_long_options rewrites a short flag plus a glued run, like
   -h plus "elp", into the real single-dash spelling. A repeated-letter form
   like -vv becomes long=="vv", single_dash==true, no value, rather than
   short='v' with value_name='v'. The bare boolean the repair reads as
@@ -3429,13 +3429,14 @@ entry's `tools` field and nothing else. It does not get a new entry.
       -O, --format=FORMAT        generate an image in FORMAT
                                  available formats: i386-coreboot, i386-multiboot,
                                  i386-pc, i386-xen_pvh, i386-pc-eltorito,
-- tools: grub-mkimage, grub-mkstandalone, grub-install, mksquashfs, sqfstar
+- tools: grub-mkimage, grub-mkstandalone, grub-install, mksquashfs, sqfstar, dpkg-deb
 - handling: Fixed. A flag description whose tail is a labelled list
-  (`available <word>:`, `possible values:`, `valid values:`, `one of:`) of
-  comma-separated literal values becomes that flag's `choices`, with the
+  (`available <word>:`, `allowed <word>:`, `possible values:`, `valid values:`,
+  `one of:`) of comma-separated literal values becomes that flag's `choices`, with the
   label and list leaving the description. Gated hard: the label must be the
   last such label in the description, every member after it must match
-  `^[a-z0-9][a-z0-9_.+-]*$`, there must be at least three members, the run
+  `^[a-z0-9][a-z0-9_.+-]*$` there must be at least three members (two after `allowed <word>:`, where
+  a member may carry `(default)`, which becomes its text), the run
   must reach the end of the description (a final full stop is allowed), and
   the flag must have no choices yet. Fixture: `corpus/grub-mkimage/2.12`.
 - fleet: 5 tools move on the PATH sweep subset, zero losses. 2026-10-05.
@@ -6044,8 +6045,8 @@ entry's `tools` field and nothing else. It does not get a new entry.
       -I SECS issue a FibreChannel LIP reset
       -b blocksize (fundamental filesystem blocksize)
       -h long -- print more options
-- tools: lvmdump, xfs_estimate, jcmd, pslog, iscsi_discovery, getpcaps, arptables, arptables-nft, dpkg-source, nsenter, strace, rustdoc, ffmpeg, tar, lsof, python3, python3.11, python3.12, fail2ban-python, rescan-scsi-bus.sh
-- handling: Fixed. A row with no column gap and a plain lowercase word after the spelling, followed by two or more words, takes the words as the description and records no value. A capitalised sentence after a lowercase value keeps the value (`--state-dir bar Set the state directory`). An all-caps value keeps its value and takes a lowercase sentence as the description. A value followed by a parenthesised remark or by `--` keeps the value and takes the rest as the description. The usage line still decides first, where it names the value (S-176). Padding after the last word of a row is no column gap. Fixtures: `corpus/lvmdump/audit-seed`, `corpus/xfs_estimate/audit-seed`, `corpus/jcmd/audit-seed`, `corpus/pslog/audit-seed`.
+- tools: lvmdump, xfs_estimate, jcmd, pslog, iscsi_discovery, getpcaps, arptables, arptables-nft, dpkg-source, nsenter, strace, rustdoc, ffmpeg, tar, lsof, python3, python3.11, python3.12, fail2ban-python, rescan-scsi-bus.sh, screen
+- handling: Fixed. A row with no column gap and a plain lowercase word after the spelling, followed by two or more words, takes the words as the description and records no value. A capitalised sentence after a lowercase value keeps the value (`--state-dir bar Set the state directory`). A single-dash long row does the same (`-Logfile file Set logfile name.`, `corpus/screen/4.09.01`). An all-caps value keeps its value and takes a lowercase sentence as the description. A value followed by a parenthesised remark or by `--` keeps the value and takes the rest as the description. The usage line still decides first, where it names the value (S-176). Padding after the last word of a row is no column gap. Fixtures: `corpus/lvmdump/audit-seed`, `corpus/xfs_estimate/audit-seed`, `corpus/jcmd/audit-seed`, `corpus/pslog/audit-seed`.
 - fleet: full-`PATH` sweep of 2271 tools, 2026-11-09, against the build before the change: no flag, subcommand or positional count changed; lvmdump, pslog, xfs_estimate and iscsi_discovery moved from low-confidence to ok; 22 tools changed a description, value name or join, each entity read against its raw help. Dropped description text came back on arptables, arptables-nft, dpkg-source, getpcaps, nsenter, strace, rustdoc, ffmpeg (`-h long`), tar, lsof and the `-c`, `-m`, `-W`, `-X` rows of python3, python3.11, python3.12 and fail2ban-python.
 
 ### S-263: the colon after a row's spelling is not a value
@@ -6304,7 +6305,7 @@ entry's `tools` field and nothing else. It does not get a new entry.
       This program may also be invoked as 'installkernel':
         installkernel  [OPTIONS...] VERSION VMLINUZ [MAP] [INSTALLATION-DIR]
 - tools: kernel-install, certbot, letsencrypt, h2xs, mbim-network, qmi-network, pango-segmentation, pngfix, rustup, sqfscat, unsquashfs, start-stop-daemon
-- handling: Fixed. A heading at the left margin after a blank line, with a block that no flag owns, joins the node description as written (heading, then the rows indented). Before, its rows became the values of the last flag. Fixture: `corpus/kernel-install/255`.
+- handling: Fixed. A heading at the left margin after a blank line, with a block that no flag owns, joins the node description as written (heading, then the rows indented). Before, its rows became the values of the last flag. When the block ends on a sentence without its full stop and a `$1 label:` list follows a blank line, the list joins it. Fixtures: `corpus/kernel-install/255`, `corpus/pngfix/1.6.43`.
 - fleet: full-`PATH` sweep of 2311 tools, 2026-12-20: 12 tools stopped hanging the paragraph's rows on the last flag as values (kernel-install, certbot, letsencrypt, h2xs, mbim-network, qmi-network, pango-segmentation, pngfix, rustup, sqfscat, unsquashfs, start-stop-daemon), each read on the rendered page. No flag lost.
 
 ### S-286: a value list ends in a word with a free tail
@@ -6358,3 +6359,87 @@ entry's `tools` field and nothing else. It does not get a new entry.
 - tools: strace
 - handling: Fixed. When a short option's value is `NAME=X` and the long spelling on the same row is `--NAME=X` with the same `X`, the row has one value `X`, joined to the long spelling by `=`. The short spelling carries the keyword `NAME` (`Spelling::keyword`), so it is `-e decode-fds` and never a bare `-e`. The page draws `--decode-fds=SET` with `or -e decode-fds=SET` beneath it. Search finds the row by `-e` or by the keyword. `-p PID, --attach=PID` and `-E VAR=VAL, --env=VAR=VAL` are not this shape. Fixture: `corpus/strace/6.8`.
 - fleet: full-`PATH` sweep of 2311 tools, 2026-12-20: only strace changed, 14 rows (`-e` with `trace`, `signal`, `status`, `trace-fds`, `abbrev`, `verbose`, `raw`, `read`, `write`, `quiet`, `kvm`, `decode-fds`, `inject`, `fault`). No flag lost; each row now carries its keyword on the short spelling.
+
+### S-291: a bracketed prefix glued to the rest of a value
+
+- id: S-291
+- looks like: |
+      -R, --repo [HOST/]OWNER/REPO
+      -x, --proxy [protocol://]host[:port]
+      --fixup [(amend|reword):]commit
+- tools: gh, curl, git, ssh, slogin
+- handling: Fixed. A bracket group ending in `/`, `@`, `:` or `=`, with a letter or digit right after it, is the start of one required value, kept as written up to the next space, `,` or `|` outside brackets. Fixtures: `corpus/gh-pr-list/2.45.0`, `corpus/curl/8.5.0-all`, `corpus/git/2.43.0-operands`.
+- fleet: full-`PATH` sweep of 2311 tools, root pages: curl (`--proxy`, `--preproxy`), ssh and slogin (`-D [bind_address:]port`) changed. gh subcommand pages with `--repo` changed too.
+
+### S-292: a short spelling with a comma, a wide gap, then the long spelling
+
+- id: S-292
+- looks like: |
+      -m,                              --memdisk=FILE         embed FILE as a memdisk image
+- tools: grub-mkimage
+- handling: Fixed. The comma joins the two cells into one alias run, however wide the gap between them. Fixture: `corpus/grub-mkimage/2.12`.
+- fleet: same sweep: only grub-mkimage changed.
+
+### S-293: a flush-left line inside a row's description
+
+- id: S-293
+- looks like: |
+      -m,  --memdisk=FILE         embed FILE as a memdisk image
+    Implies `-p (memdisk)/boot/grub' and overrides
+                                 any prefix supplied previously
+- tools: grub-mkimage
+- handling: Fixed. In an indented option table, a line at the left margin with no blank line before it is part of the row above when the next line resumes at a description column the table already uses. A line ending in `:`, opening with a dash or holding a column gap ends the table as before. Fixture: `corpus/grub-mkimage/2.12`.
+- fleet: same sweep: only grub-mkimage changed.
+
+### S-294: option rows inside a command section
+
+- id: S-294
+- looks like: |
+      obtain, install, and renew certificates:
+          (default) run   Obtain & install a certificate in your current webserver
+          certonly        Obtain or renew a certificate, but do not install it
+         -d DOMAINS       Comma-separated list of domains to obtain a certificate for
+
+      manage certificates:
+          certificates    Display information about certificates you have from Certbot
+- tools: certbot, letsencrypt
+- handling: Fixed. When option rows appear inside a command section headed `…:`, a later `…:` heading at the same indent whose rows are all described command names is a command section too. A `(default)` mark before a command name opens that command's text. Fixture: `corpus/certbot/2.9.0`.
+
+### S-295: a long value list with capitalised names
+
+- id: S-295
+- looks like: |
+      --input-osabi [none|HPUX|NetBSD|GNU|Linux|Solaris|AIX|Irix|FreeBSD|TRU64]
+                                  Set input OSABI
+- tools: elfedit
+- handling: Fixed. A `|` list of five or more words, one of them lowercase, is the option's values, each as printed. A shorter list with a capitalised word (`all|unmanaged|Number`, `DIR|FILE`) stays a placeholder. Fixture: `corpus/elfedit/2.42`.
+
+### S-296: a doubled short flag written after a short flag
+
+- id: S-296
+- looks like: |
+      -D -RR        Do whatever is needed to get a screen session.
+- tools: screen
+- handling: Fixed. One short flag followed by one doubled letter keeps the second word as written, so the row reads `-D -RR`, the way `-d -r` does. Fixture: `corpus/screen/4.09.01`.
+
+### S-297: lowercase operands after the flag groups
+
+- id: S-297
+- looks like: |
+      usage: scp [-346ABCOpqRrsTv] [-c cipher] [-D sftp_server_path] ... source ... target
+- tools: ssh, slogin, scp, sftp, e2fsck, mke2fs, tune2fs, badblocks, host, xfs_metadump, makedeltarpm, tic, crontab, zipcloak
+- handling: Fixed. When a labelled synopsis holds no other operand, every word ahead of the tail is a `[-...]` group and one group names its value in lowercase, the trailing lowercase words are positionals. A word or bracket of another kind in the tail, or a first word such as `command`, leaves the line unread. Fixtures: `corpus/ssh/9.6p1`, `corpus/scp/9.6p1`.
+- fleet: 32 tools gain positionals on a full-PATH sweep, zero flags, subcommands or positionals lost, 2026-12-23
+
+### S-298: a hard-wrapped paragraph under an indented heading block
+
+- id: S-298
+- looks like: |
+      DESCRIPTION
+        checks each PNG file on the command line for errors.  By default errors are
+        not output and the program just returns an exit code and prints a summary.
+
+        Setting one of the "OUTPUT" options causes the possibly modified file to
+        be written to a new file.
+- tools: pngfix
+- handling: Fixed. Lines at one indent are one paragraph: indented past the text's margin, a line joins the one above when that one is long enough to have been wrapped. A row (bullet, number or `$N` label, column gap), a line opening with a dash or other symbol, an example invocation and a block indented under a row or a `:` line keep their breaks. Blank lines between paragraphs are kept, and so is a paragraph's indent. Fixture: `corpus/pngfix/1.6.43`.

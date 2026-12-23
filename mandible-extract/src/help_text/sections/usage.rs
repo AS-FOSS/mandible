@@ -3260,10 +3260,8 @@ mod tests {
     /// is read (S-183), so `eqn`'s and `savelog`'s `file ...` land.
     #[test]
     fn a_non_clean_flag_earlier_group_refuses_the_whole_line() {
-        for line in [
-            "Usage: xfs_io [-adfinrRstVx] [-m mode] [-p prog] [[-c|-C] cmd]... file\n",
-            "usage: tool [-d xy] [-f font] file\n",
-        ] {
+        {
+            let line = "Usage: xfs_io [-adfinrRstVx] [-m mode] [-p prog] [[-c|-C] cmd]... file\n";
             let parsed = parse(line);
             assert!(
                 parsed.positionals.is_empty(),
@@ -3280,6 +3278,10 @@ mod tests {
             assert_eq!(parsed.positionals.len(), 1, "{line:?}");
             assert!(parsed.positionals[0].repeatable, "{line:?}");
         }
+        // Values named in lowercase license a lowercase operand (S-297).
+        let parsed = parse("usage: tool [-d xy] [-f font] file\n");
+        assert_eq!(parsed.positionals.len(), 1, "{:?}", parsed.positionals);
+        assert_eq!(parsed.positionals[0].primary_name(), "file");
     }
 
     /// `filefrag`'s own captured bytes (`corpus/filefrag/audit-seed2/`): an

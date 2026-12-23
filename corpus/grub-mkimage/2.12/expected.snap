@@ -69,7 +69,11 @@ flags:
     - help-text
 - spellings:
   - -m
-  description: --memdisk=FILE embed FILE as a memdisk image
+  - --memdisk
+  value_name: FILE
+  value_kind: Required
+  optional_join: equals
+  description: embed FILE as a memdisk image Implies `-p (memdisk)/boot/grub' and overrides any prefix supplied previously, but the prefix itself can be overridden by later options
   provenance:
     sources:
     - help-text
@@ -186,5 +190,5 @@ detected_framework: GNU argp/getopt_long
 provenance:
   sources:
   - help-text
-  confidence: 0.84
+  confidence: 1.0
 children_filled: true

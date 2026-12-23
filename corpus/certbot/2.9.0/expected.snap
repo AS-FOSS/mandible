@@ -1,0 +1,183 @@
+name: certbot
+flags:
+- spellings:
+  - -d
+  value_name: DOMAINS
+  value_kind: Required
+  description: Comma-separated list of domains to obtain a certificate for
+  provenance:
+    sources:
+    - help-text
+- spellings:
+  - --standalone
+  group: (the certbot apache plugin is not installed)
+  description: Run a standalone webserver for authentication
+  provenance:
+    sources:
+    - help-text
+- spellings:
+  - --webroot
+  group: (the certbot nginx plugin is not installed)
+  description: Place files in a server's webroot folder for authentication
+  provenance:
+    sources:
+    - help-text
+- spellings:
+  - --manual
+  group: (the certbot nginx plugin is not installed)
+  description: Obtain certificates interactively, or using shell script
+  provenance:
+    sources:
+    - help-text
+- spellings:
+  - -n
+  group: hooks
+  description: Run non-interactively
+  provenance:
+    sources:
+    - help-text
+- spellings:
+  - --test-cert
+  group: hooks
+  description: Obtain a test certificate from a staging server
+  provenance:
+    sources:
+    - help-text
+- spellings:
+  - --dry-run
+  group: hooks
+  description: Test "renew" or "certonly" without saving any certificates
+  provenance:
+    sources:
+    - help-text
+- spellings:
+  - --agree-tos
+  description: Agree to the ACME server's Subscriber Agreement
+  provenance:
+    sources:
+    - help-text
+- spellings:
+  - -m
+  value_name: EMAIL
+  value_kind: Required
+  description: Email address for important account notifications
+  provenance:
+    sources:
+    - help-text
+- spellings:
+  - -h
+  - --help
+  value_name: TOPIC
+  value_kind: Optional
+  optional_join: separate
+  group: 'More detailed help:'
+  description: 'print this message, or detailed help on a topic; the available TOPICS are: all, automation, commands, paths, security, testing, or any of the subcommands or plugins (certonly, renew, install, register, nginx, apache, standalone, webroot, etc.)'
+  provenance:
+    sources:
+    - help-text
+- spellings:
+  - -h
+  value_name: all
+  value_kind: Required
+  group: 'More detailed help:'
+  description: print a detailed help page including all topics
+  provenance:
+    sources:
+    - help-text
+- spellings:
+  - --version
+  group: 'More detailed help:'
+  description: print the version number
+  provenance:
+    sources:
+    - help-text
+provenance:
+  sources:
+  - help-text
+  confidence: 0.5
+children_filled: true
+subcommands:
+- name: run
+  summary: (default) Obtain & install a certificate in your current webserver
+  group: 'obtain, install, and renew certificates:'
+  provenance:
+    sources:
+    - help-text
+  heading_attested: true
+- name: certonly
+  summary: Obtain or renew a certificate, but do not install it
+  group: 'obtain, install, and renew certificates:'
+  provenance:
+    sources:
+    - help-text
+  heading_attested: true
+- name: renew
+  summary: Renew all previously obtained certificates that are near
+  group: 'obtain, install, and renew certificates:'
+  provenance:
+    sources:
+    - help-text
+  heading_attested: true
+- name: enhance
+  summary: Add security enhancements to your existing configuration
+  group: expiry
+  provenance:
+    sources:
+    - help-text
+  heading_attested: true
+- name: certificates
+  summary: Display information about certificates you have from Certbot
+  group: 'manage certificates:'
+  provenance:
+    sources:
+    - help-text
+  heading_attested: true
+- name: revoke
+  summary: Revoke a certificate (supply --cert-name or --cert-path)
+  group: 'manage certificates:'
+  provenance:
+    sources:
+    - help-text
+  heading_attested: true
+- name: delete
+  summary: Delete a certificate (supply --cert-name)
+  group: 'manage certificates:'
+  provenance:
+    sources:
+    - help-text
+  heading_attested: true
+- name: reconfigure
+  summary: Update a certificate's configuration (supply --cert-name)
+  group: 'manage certificates:'
+  provenance:
+    sources:
+    - help-text
+  heading_attested: true
+- name: register
+  summary: Create an ACME account
+  group: 'manage your account:'
+  provenance:
+    sources:
+    - help-text
+  heading_attested: true
+- name: unregister
+  summary: Deactivate an ACME account
+  group: 'manage your account:'
+  provenance:
+    sources:
+    - help-text
+  heading_attested: true
+- name: update_account
+  summary: Update an ACME account
+  group: 'manage your account:'
+  provenance:
+    sources:
+    - help-text
+  heading_attested: true
+- name: show_account
+  summary: Display account details
+  group: 'manage your account:'
+  provenance:
+    sources:
+    - help-text
+  heading_attested: true

@@ -28,6 +28,18 @@ fn is_last_alternative(word: &str) -> bool {
     is_alternative(head.unwrap_or(word))
 }
 
+/// An enumeration of names as the tool spells them (`none|HPUX|…|AROS`):
+/// five words or more, one of them lowercase. A shorter list with a
+/// capitalised word (`all|unmanaged|Number`) holds a placeholder. S-295.
+fn is_long_enumeration(members: &[&str]) -> bool {
+    let word = |w: &&str| {
+        w.starts_with(|c: char| c.is_ascii_alphanumeric())
+            && w.chars()
+                .all(|c| c.is_ascii_alphanumeric() || matches!(c, '-' | '_'))
+    };
+    members.len() >= 5 && members.iter().all(word) && members.iter().any(|m| is_alternative(m))
+}
+
 /// The alternatives of a value spec made of two or more words joined by
 /// `|`, bare or wrapped once in `{}` or `[]`. `None` for anything else.
 pub fn alternation_members(spec: &str) -> Option<Vec<&str>> {
@@ -37,8 +49,8 @@ pub fn alternation_members(spec: &str) -> Option<Vec<&str>> {
         .unwrap_or(spec);
     let members: Vec<&str> = inner.split('|').collect();
     let (last, rest) = members.split_last()?;
-    (members.len() >= 2 && is_last_alternative(last) && rest.iter().all(|m| is_alternative(m)))
-        .then_some(members)
+    let literal = is_last_alternative(last) && rest.iter().all(|m| is_alternative(m));
+    (members.len() >= 2 && (literal || is_long_enumeration(&members))).then_some(members)
 }
 
 /// The alternatives of a positional's name. Only the braced form counts:

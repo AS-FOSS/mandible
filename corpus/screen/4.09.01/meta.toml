@@ -1,0 +1,27 @@
+# `screen --help` writes a few descriptions one space after the value
+# (`-Logfile file Set logfile name.`).
+[bless]
+provenance = "agent"
+
+[tool]
+name = "screen"
+version = "4.09.01"
+platform = "ubuntu-24.04 (aarch64)"
+captured_with = "mandible 0.9.2 --report screen"
+
+[[capture]]
+argv = ["screen", "--help"]
+stdout = "help.txt"
+
+[contract]
+expected_framework = "generic"
+min_status = "ok"
+must_contain_flags = ["-Logfile", "-wipe", "-dmS"]
+must_draw = ["-D -RR Do whatever is needed to get a screen session."]
+
+[contract.must_value_name]
+"-Logfile" = "file"
+"-D" = "-RR"
+
+[contract.must_describe]
+"-Logfile" = "Set logfile name."

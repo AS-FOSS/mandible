@@ -69,6 +69,8 @@ flags:
     - help-text
 - spellings:
   - -cc
+  value_name: int
+  value_kind: Required
   description: default color visual class
   provenance:
     sources:

@@ -622,7 +622,14 @@ pub(super) fn emit_subcommands(
 ) -> (usize, usize) {
     let mut seen = 0usize;
     let mut clean = 0usize;
-    for (spec_text, desc_text) in entries {
+    for (spec_text, mut desc_text) in entries {
+        // `(default) run`: the mark is no part of the name; it opens the
+        // row's text. `corpus/certbot/2.9.0`, docs/shapes.md S-294.
+        let mut spec_text = spec_text.trim();
+        if let Some(name) = spec_text.strip_prefix("(default) ") {
+            spec_text = name;
+            desc_text = format!("(default) {desc_text}");
+        }
         // A trailing colon after the name (cobra's own template convention,
         // e.g. `gh --help`'s `"auth:        Authenticate..."`) is
         // punctuation, never part of the name; strip before the shape

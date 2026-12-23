@@ -3,7 +3,7 @@
 use super::*;
 
 /// A row `-name  <type>  ED.VAS.....  description` reads its description as
-/// everything after the gap. Take `<type>` as the value placeholder and the
+/// everything after the gap. Take `<type>`, as written, as the value and the
 /// fixed-position capability bitmask as column noise, not as prose, unless
 /// it is the row's only text, when it stays as the description (AGENTS 3.9).
 /// Fixture: `corpus/ffplay/6.1.1-3ubuntu5-avoptions`.
@@ -32,7 +32,7 @@ pub(super) fn recover_avoption_type_column(flags: &mut [Entity]) {
             continue;
         };
         let rest: Vec<&str> = words.collect();
-        flag.value_name = Some(name.to_string());
+        flag.value_name = Some(format!("<{name}>"));
         flag.value_kind = ValueKind::Required;
         // A row whose only text is the column keeps it as the description.
         flag.description = non_empty_text(&rest.join(" ")).or_else(|| non_empty_text(cap));

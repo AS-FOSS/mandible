@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- [S-297] Operands a usage line writes in lowercase after its options are listed as positionals. ssh shows `destination`, `command` and `argument...`, and scp shows `source...` and `target`.
+- [S-296] screen's `-D -RR` row shows `-RR` instead of dropping it.
 - [S-283] strace's doubled-letter options (`-tt`, `-ttt`, `-DD`, `-DDD`, `-qq`, `-qqq`, `-xx`, `-yy`, `-ff`) are their own spellings with the long option's value, instead of a single letter with an invented value. Maven's `-ff` is read the same way.
 - [S-282] strace's `-e inject` and `-e trace` are one option each, with both spellings, the whole value and the text, instead of two rows.
 - [S-261] pygettext3's `-X` and `--no-docstrings` are one option.
@@ -21,7 +23,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - [S-288] Rows of a number, a word and a text under an option (`1, anywhere:  no signals are blocked`) are its values. strace's `-I` lists four.
 - [S-290] strace's `-e NAME=X, --NAME=X` rows (`-e decode-fds=SET, --decode-fds=SET` and thirteen more) are one option with one value. The page draws `--decode-fds=SET` with `or -e decode-fds=SET` under it, and search finds it by `-e` or by the keyword.
 - [S-289] An operand defined over several lines (`IFADDR := PREFIX | ADDR peer PREFIX` and the two lines under it) keeps its whole text. `ip address` shows the `broadcast`, `anycast`, `label`, `scope` and `metric` parts.
+- [S-015] ffmpeg and ffplay option types keep their angle brackets (`<flags>`, `<int64>`), as printed.
+- [S-291] A value with a bracketed prefix is whole: gh's `--repo [HOST/]OWNER/REPO`, curl's `--proxy [protocol://]host[:port]`, ssh's `-D [bind_address:]port` and git's `--fixup [(amend|reword):]commit`.
+- [S-262] screen's `-Logfile` shows its value `file`.
+- [S-035] Xvfb's `-cc` shows its value `int`.
+- [S-292] grub-mkimage's `-m` and `--memdisk=FILE` are one option.
+- [S-293] A description line printed at the left margin, between a row and its wrapped text, is kept. grub-mkimage's `--memdisk` has its whole description.
+- [S-285] pngfix's `--prefix` no longer lists values taken from a later field list, and the page description keeps the whole `$1 chunk:` to `$8 file:` list.
+- [S-294] certbot and letsencrypt list `run` and the certificate and account commands, instead of showing them as description text.
+- [S-295] elfedit's `--input-osabi` and `--output-osabi` list their values.
+- [S-156] A list after `Allowed types:` or `Allowed values:` is the option's values. dpkg-deb's `-Z` and `--deb-format` list theirs.
 - `mandible --report` reads a version printed alone under a `VERSION:` heading.
+- [S-298] A description paragraph flows as one and wraps at the pane, instead of keeping the help's line breaks, and the blank lines between paragraphs are kept. Lists, table rows and indented examples stay as printed.
 
 ## [0.9.2] - 2026-12-19
 

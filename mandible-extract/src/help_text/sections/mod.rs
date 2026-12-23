@@ -43,6 +43,7 @@ mod choice_list_rows;
 mod command_aliases;
 mod command_list_rows;
 mod command_row_column;
+mod command_sections;
 mod description_choices;
 mod emit;
 mod entry;
@@ -96,6 +97,7 @@ mod usage_command_table;
 mod usage_flag_alternation;
 mod usage_flag_forms;
 mod usage_form_prose;
+mod usage_lowercase_operands;
 mod usage_numbered_caps;
 mod usage_optional_word;
 mod usage_or_form;
@@ -1046,7 +1048,12 @@ fn finish_positional_recovery(
     };
     let cleaned = usage_tab_table::positional_lines(usage_lines);
     let lines = cleaned.as_deref().unwrap_or(usage_lines);
-    extract_positionals_inner(lines, primary_lines, unlabelled_single_line, false)
+    let found =
+        extract_positionals_inner(lines, primary_lines.clone(), unlabelled_single_line, false);
+    if !found.is_empty() || labelled_usage_start.is_none() {
+        return found;
+    }
+    usage_lowercase_operands::lowercase_operands(lines, &primary_lines)
 }
 
 /// The leading prose before the usage block, as the node description.
@@ -1367,16 +1374,17 @@ fn emit_command_table(inp: &BodyInput, h: &Heading, mut i: usize, st: &mut BodyS
             return i;
         }
         set_pending_bare_label(st, sole_label, lines, i);
-        let (seen, clean) = left_edge_footer::emit_choices_or_footer(
+        let ((seen, clean), next) = left_edge_footer::emit_choices_or_footer(
             heading,
             (heading_indent, h.heading_idx),
             lines,
-            &lines[block_start..end],
+            (block_start, end),
             entries,
             st.result,
         );
         st.total_entries += seen;
         st.clean_entries += clean;
+        i = next;
     }
     i
 }
@@ -1709,6 +1717,7 @@ fn emit_heading_block(
         );
         st.total_entries += seen;
         st.clean_entries += clean;
+        st.section.options_met(st.command_mode);
         st.command_mode = false;
         return i;
     }
@@ -1955,6 +1964,8 @@ struct BodyScan<'a> {
     /// at a nested table under its last row; the rows resuming at that
     /// indent keep the group. See docs/shapes.md S-188.
     resume_group: Option<(String, usize)>,
+    /// The command section being read. See docs/shapes.md S-294.
+    section: command_sections::CommandSection,
 }
 
 impl BodyScan<'_> {
@@ -2060,6 +2071,7 @@ fn scan_entries(
         command_group: None,
         pending_bare_label: None,
         resume_group: None,
+        section: Default::default(),
     };
     while i < lines.len() {
         let line = lines[i];
@@ -2123,6 +2135,7 @@ fn scan_entries(
             );
             st.total_entries += seen;
             st.clean_entries += clean;
+            st.section.options_met(st.command_mode);
             st.command_mode = false;
             continue;
         }
@@ -2225,10 +2238,7 @@ fn scan_entries(
             i = emit_flush_heading(lines, profile, &h, i, &mut st);
             continue;
         }
-        if !st.in_ignorable_section {
-            root_prose::relocate_heading_sentence(lines, h.heading_idx, st.result);
-        }
-        i = emit_heading_block(inp, tool_name, &h, i, &mut st);
+        i = command_sections::emit_indented_block(inp, tool_name, &h, i, &mut st);
     }
     (st.total_entries, st.clean_entries)
 }
@@ -2637,7 +2647,7 @@ fn parse_body(
     // each asks the same glued-and-delimited question per flag. See
     // [`GluedTokenIndex`].
     let glued_tokens = GluedTokenIndex::new(raw);
-    repair_repeated_character_flags(&mut result.flags, &glued_tokens);
+    repair_repeated_character_flags(&mut result.flags, &glued_tokens, raw);
     // The single-dash long-option repair, ordered after the
     // repeated-character pass: that pass consumes `-vv` and friends, so
     // by the time this one runs the repeated-character family is already
